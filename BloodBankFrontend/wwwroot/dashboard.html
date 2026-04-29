@@ -1,0 +1,498 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - BBMS</title>
+
+    <button id="toggleSidebar" class="toggle-btn">
+        <i class="fa fa-bars"></i>
+    </button>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#a855f7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BBMS">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/4228/4228684.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4228/4228684.png">
+</head>
+<body>
+
+    <!-- عناصر خلفية متحركة -->
+    <div class="animated-bg"></div>
+    <div class="bg-icon bg-icon-1">
+        <i class="fa-solid fa-droplet"></i>
+    </div>
+    <div class="bg-icon bg-icon-2">
+        <i class="fa-solid fa-heart-pulse"></i>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <img src="https://cdn-icons-png.flaticon.com/512/4228/4228684.png" alt="blood" width="32">
+            </div>
+            <h2>BBMS</h2>
+            <span class="badge-new">v3.0</span>
+        </div>
+        <nav>
+            <a href="dashboard.html" class="active">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="donors.html">
+                <i class="fa-solid fa-users"></i>
+                <span>Donors</span>
+                <span class="nav-badge" id="donorsBadge">0</span>
+            </a>
+            <a href="requests.html">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Requests</span>
+                <span class="nav-badge" id="requestsBadge">0</span>
+            </a>
+            <a href="inventory.html">
+                <i class="fa-solid fa-flask-vial"></i>
+                <span>Inventory</span>
+            </a>
+            <a href="reports.html">
+                <i class="fa-regular fa-file-pdf"></i>
+                <span>Reports</span>
+            </a>
+            <a href="activity.html">
+                <i class="fa-regular fa-clock"></i>
+                <span>Activity Log</span>
+            </a>
+            <a href="hospital.html">
+                <i class="fa-solid fa-hospital"></i>
+                <span>Hospital</span>
+            </a>
+            <a href="appointments.html">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Appointments</span>
+            </a>
+            <a href="settings.html">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+            <a href="profile.html">
+                <i class="fa-regular fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="notifications.html">
+                <i class="fa-regular fa-bell"></i>
+                <span>Notifications</span>
+                <span class="nav-badge" id="notifBadge">0</span>
+            </a>
+
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info-side">
+                    <span id="userName">Admin</span>
+                    <small id="userEmail">admin@bbms.com</small>
+                </div>
+            </div>
+            <a href="#" onclick="logout()" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+        <header>
+            <div class="header-title">
+                <div class="hero-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/4228/4228684.png" alt="blood" width="50">
+                </div>
+                <div>
+                    <h1>Welcome to Dashboard</h1>
+                    <p>System performance summary for today</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="notification-bell" id="notificationBell">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="notification-dot" id="bellDot">0</span>
+                </div>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <div class="date-display">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span id="currentDate"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Banner -->
+        <div class="hero-banner">
+            <div>
+                <h2>Save Lives Through Blood Donation</h2>
+                <p>Every donation can save up to 3 lives. Join us today!</p>
+                <button onclick="window.location.href='donors.html'">Become a Donor →</button>
+            </div>
+            <img src="https://cdn-icons-png.flaticon.com/512/4228/4228684.png" alt="Blood Donation" style="width: 100px; filter: drop-shadow(0 0 20px rgba(255,255,255,0.3));">
+        </div>
+
+        <!-- Quick Actions Widget -->
+        <div class="quick-actions-widget">
+            <h3><i class="fa-solid fa-bolt"></i> Quick Actions</h3>
+            <div class="actions-grid">
+                <button onclick="window.location.href='donors.html'" class="action-card">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Add Donor</span>
+                </button>
+                <button onclick="window.location.href='requests.html'" class="action-card">
+                    <i class="fa-solid fa-tint"></i>
+                    <span>Request Blood</span>
+                </button>
+                <button onclick="window.location.href='inventory.html'" class="action-card">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span>Update Stock</span>
+                </button>
+                <button onclick="window.location.href='reports.html'" class="action-card">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span>Generate Report</span>
+                </button>
+                <button onclick="window.location.href='appointments.html'" class="action-card">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Appointments</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Grid Row 1 -->
+        <div class="stats-grid">
+            <div class="stat-card green clickable" data-link="requests.html?filter=approved">
+                <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Completed Requests</span>
+                    <h2 id="approved">0</h2>
+                    <span class="stat-change positive" id="approvedChange">
+                        <i class="fa-solid fa-arrow-up"></i> 0%
+                    </span>
+                </div>
+                <div class="stat-progress"><div class="progress-bar" style="width: 0%"></div></div>
+            </div>
+
+            <div class="stat-card orange clickable" data-link="requests.html?filter=pending">
+                <div class="stat-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Pending Requests</span>
+                    <h2 id="pending">0</h2>
+                    <span class="stat-change negative" id="pendingChange">
+                        <i class="fa-solid fa-arrow-down"></i> 0%
+                    </span>
+                </div>
+                <div class="stat-progress"><div class="progress-bar" style="width: 0%"></div></div>
+            </div>
+
+            <div class="stat-card pink clickable" data-link="inventory.html">
+                <div class="stat-icon"><i class="fa-solid fa-vial"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Available Blood Units</span>
+                    <h2 id="blood">0</h2>
+                    <span class="stat-change positive" id="bloodChange">
+                        <i class="fa-solid fa-arrow-up"></i> 0%
+                    </span>
+                </div>
+                <div class="stat-progress"><div class="progress-bar" style="width: 0%"></div></div>
+            </div>
+
+            <div class="stat-card purple clickable" data-link="donors.html">
+                <div class="stat-icon"><i class="fa-solid fa-hand-holding-medical"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Active Donors</span>
+                    <h2 id="donors">0</h2>
+                    <span class="stat-change positive" id="donorsChange">
+                        <i class="fa-solid fa-arrow-up"></i> 0%
+                    </span>
+                </div>
+                <div class="stat-progress"><div class="progress-bar" style="width: 0%"></div></div>
+            </div>
+        </div>
+
+        <!-- Stats Grid Row 2 -->
+        <div class="stats-grid">
+            <div class="stat-card cyan clickable" data-link="statistics.html">
+                <div class="stat-icon"><i class="fa-solid fa-chart-simple"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Occupancy Rate</span>
+                    <h2 id="occupancyRate">74.6%</h2>
+                    <span class="stat-change positive" id="occupancyChange">
+                        <i class="fa-solid fa-arrow-up"></i> 2.3%
+                    </span>
+                </div>
+                <div class="stat-progress"><div class="progress-bar" id="occupancyBar" style="width: 74.6%"></div></div>
+            </div>
+
+            <div class="stat-card indigo clickable" data-link="hospital-details.html">
+                <div class="stat-icon"><i class="fa-solid fa-bed"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Hospital Capacity</span>
+                    <h2>500 <span class="small-text">Beds</span></h2>
+                    <span class="stat-label">Available: <span id="availableBeds">127</span></span>
+                </div>
+            </div>
+
+            <div class="stat-card teal clickable" data-link="patients.html?filter=discharged">
+                <div class="stat-icon"><i class="fa-solid fa-person-walking-arrow-right"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Discharged Today</span>
+                    <h2 id="outToday">139</h2>
+                    <span class="stat-change positive" id="outTodayChange">
+                        <i class="fa-solid fa-arrow-up"></i> 4.1%
+                    </span>
+                </div>
+            </div>
+
+            <div class="stat-card rose clickable" data-link="patients.html?filter=admitted">
+                <div class="stat-icon"><i class="fa-solid fa-hospital-user"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Admitted Today</span>
+                    <h2 id="inToday">248</h2>
+                    <span class="stat-change positive" id="inTodayChange">
+                        <i class="fa-solid fa-arrow-up"></i> 3.14%
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="two-columns">
+            <!-- Left Column: Blood Stock Status -->
+            <div class="blood-stock-widget">
+                <h3><i class="fa-solid fa-droplet"></i> Blood Stock Status</h3>
+                <div class="stock-list" id="stockList">
+                    <div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div>
+                </div>
+            </div>
+
+            <!-- Right Column: Recent Blood Requests -->
+            <div class="recent-requests-widget">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Blood Requests</h3>
+                <div class="requests-list" id="recentRequestsList">
+                    <div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div>
+                </div>
+                <a href="requests.html" class="view-all-link">View All →</a>
+            </div>
+        </div>
+
+        <!-- Revenue Chart Section -->
+        <div class="chart-section">
+            <div class="chart-header">
+                <h3><i class="fa-solid fa-chart-line"></i> Monthly Revenue Overview</h3>
+                <div class="chart-controls">
+                    <select id="yearSelect" class="chart-select">
+                        <option value="2023">2023</option>
+                        <option value="2024" selected>2024</option>
+                        <option value="2025">2025</option>
+                    </select>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+            <div class="chart-stats">
+                <div class="chart-stat">
+                    <span>Total Revenue</span>
+                    <strong id="totalRevenue">$0</strong>
+                </div>
+                <div class="chart-stat">
+                    <span>Average</span>
+                    <strong id="avgRevenue">$0</strong>
+                </div>
+                <div class="chart-stat">
+                    <span>Highest</span>
+                    <strong id="highestRevenue">$0</strong>
+                </div>
+                <div class="chart-stat">
+                    <span>Growth</span>
+                    <strong id="growthRevenue" class="positive">+0%</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Section -->
+        <div class="recent-activity-section">
+            <div class="section-header">
+                <h3><i class="fa-regular fa-clock"></i> Recent Activity</h3>
+                <a href="activity.html" class="view-all">View All <i class="fa-solid fa-arrow-left"></i></a>
+            </div>
+            <div class="activity-timeline" id="recentActivities">
+                <div class="loading-state">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <p>Loading activities...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="quick-links">
+            <a href="donors.html" class="quick-link"><i class="fa-solid fa-users"></i><span>Donors</span></a>
+            <a href="requests.html" class="quick-link"><i class="fa-solid fa-file-lines"></i><span>Requests</span></a>
+            <a href="inventory.html" class="quick-link"><i class="fa-solid fa-flask-vial"></i><span>Inventory</span></a>
+            <a href="reports.html" class="quick-link"><i class="fa-regular fa-file-pdf"></i><span>Reports</span></a>
+            <a href="settings.html" class="quick-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+            <a href="profile.html" class="quick-link"><i class="fa-regular fa-user"></i><span>Profile</span></a>
+            <a href="appointments.html" class="quick-link"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a>
+        </div>
+
+        <!-- Quick Footer -->
+        <div class="quick-footer">
+            <div class="footer-section">
+                <h4><i class="fa-regular fa-clock"></i> Quick Access</h4>
+                <div class="footer-links">
+                    <a href="donors.html" class="footer-link"><i class="fa-solid fa-users"></i><span>Donors</span></a>
+                    <a href="requests.html" class="footer-link"><i class="fa-solid fa-file-lines"></i><span>Requests</span></a>
+                    <a href="inventory.html" class="footer-link"><i class="fa-solid fa-flask-vial"></i><span>Inventory</span></a>
+                    <a href="reports.html" class="footer-link"><i class="fa-regular fa-file-pdf"></i><span>Reports</span></a>
+                    <a href="settings.html" class="footer-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+                    <a href="appointments.html" class="footer-link"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h4><i class="fa-regular fa-life-ring"></i> Help & Support</h4>
+                <div class="footer-links">
+                    <a href="#" class="footer-link" onclick="showToast('Help center coming soon', false)"><i class="fa-regular fa-circle-question"></i><span>Help Center</span></a>
+                    <a href="#" class="footer-link" onclick="showToast('Live chat coming soon', false)"><i class="fa-regular fa-message"></i><span>Live Chat</span></a>
+                    <a href="#" class="footer-link" onclick="showToast('support@bbms.com', false)"><i class="fa-regular fa-envelope"></i><span>Email Support</span></a>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h4><i class="fa-solid fa-chart-simple"></i> Quick Stats</h4>
+                <div class="footer-stats">
+                    <div class="footer-stat"><span>Occupancy Rate</span><strong>74.6%</strong></div>
+                    <div class="footer-stat"><span>Total Donors</span><strong id="footerDonorsCount">0</strong></div>
+                    <div class="footer-stat"><span>Active Requests</span><strong id="footerPendingCount">0</strong></div>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h4><i class="fa-regular fa-building"></i> About System</h4>
+                <div class="footer-info">
+                    <p>BBMS - Blood Bank Management System</p>
+                    <p class="version">Version 3.0.0</p>
+                    <p class="copyright">© 2024 All Rights Reserved</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="overlay"></div>
+
+    <script src="js/dashboard.js"></script>
+
+    <!-- PWA Registration -->
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        if (themeToggle) {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-theme');
+                themeToggle.innerHTML = '<i class="fa-solid fa-sun"></i>';
+            }
+            themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('light-theme');
+                if (document.body.classList.contains('light-theme')) {
+                    themeToggle.innerHTML = '<i class="fa-solid fa-sun"></i>';
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    themeToggle.innerHTML = '<i class="fa-solid fa-moon"></i>';
+                    localStorage.setItem('theme', 'dark');
+                }
+            });
+        }
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(function (registration) {
+                        console.log('✅ Service Worker registered successfully');
+                    })
+                    .catch(function (error) {
+                        console.log('❌ Service Worker registration failed:', error);
+                    });
+            });
+        }
+
+        // Install Prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const installBtn = document.createElement('button');
+            installBtn.innerHTML = '<i class="fa-solid fa-download"></i> Install App';
+            installBtn.className = 'install-app-btn';
+            installBtn.style.cssText = `
+                        position: fixed;
+                        bottom: 20px;
+                        right: 20px;
+                        background: linear-gradient(135deg, #a855f7, #3b82f6);
+                        border: none;
+                        padding: 12px 20px;
+                        border-radius: 40px;
+                        color: white;
+                        font-weight: 600;
+                        cursor: pointer;
+                        z-index: 1000;
+                        box-shadow: 0 4px 15px rgba(168,85,247,0.3);
+                        animation: bounce 0.5s ease;
+                    `;
+            installBtn.onclick = () => {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('✅ User accepted the install prompt');
+                    }
+                    deferredPrompt = null;
+                    installBtn.remove();
+                });
+            };
+            document.body.appendChild(installBtn);
+            setTimeout(() => {
+                if (installBtn && installBtn.parentNode) installBtn.remove();
+            }, 10000);
+        });
+
+        // Sidebar toggle
+        const toggleBtn = document.getElementById('toggleSidebar');
+        const sidebar = document.querySelector('.sidebar');
+        const overlay = document.getElementById('overlay');
+        if (toggleBtn && sidebar) {
+            if (localStorage.getItem('sidebar') === 'closed') {
+                sidebar.classList.add('closed');
+            }
+            toggleBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('closed');
+                if (sidebar.classList.contains('closed')) {
+                    localStorage.setItem('sidebar', 'closed');
+                } else {
+                    localStorage.setItem('sidebar', 'open');
+                }
+            });
+        }
+        if (overlay) {
+            overlay.addEventListener('click', () => {
+                if (sidebar) sidebar.classList.add('closed');
+                overlay.classList.remove('active');
+                localStorage.setItem('sidebar', 'closed');
+            });
+        }
+    </script>
+</body>
+</html>

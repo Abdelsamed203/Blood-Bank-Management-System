@@ -1,0 +1,166 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Logs - BBMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/email-style.css">
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fa-solid fa-droplet"></i> BBMS</h2>
+            <p>Blood Bank Management System</p>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item">
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="donors.html">
+                    <i class="fa-solid fa-hand-holding-heart"></i>
+                    <span>Donors</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="requests.html">
+                    <i class="fa-solid fa-truck-medical"></i>
+                    <span>Requests</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="appointments.html">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Appointments</span>
+                </a>
+            </div>
+            <div class="nav-item active">
+                <a href="email-logs.html">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>Email Logs</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="email-settings.html">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Email Settings</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="settings.html">
+                    <i class="fa-solid fa-user-gear"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="top-bar">
+            <button class="toggle-btn" id="toggleSidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="user-info-side">
+                <div class="avatar" id="avatar">A</div>
+                <div>
+                    <div style="color: white; font-weight: 500;" id="userName">Admin</div>
+                    <div style="color: #a0a0c0; font-size: 11px;" id="userEmail">admin@bbms.com</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Emails Sent</h3>
+                <div class="value" id="totalEmails">0</div>
+                <i class="fa-solid fa-envelope icon"></i>
+            </div>
+            <div class="stat-card">
+                <h3>Sent</h3>
+                <div class="value" id="sentEmails" style="color: #22c55e;">0</div>
+                <i class="fa-solid fa-circle-check icon"></i>
+            </div>
+            <div class="stat-card">
+                <h3>Failed</h3>
+                <div class="value" id="failedEmails" style="color: #ef4444;">0</div>
+                <i class="fa-solid fa-circle-exclamation icon"></i>
+            </div>
+            <div class="stat-card">
+                <h3>Success Rate</h3>
+                <div class="value" id="successRate">0%</div>
+                <i class="fa-solid fa-chart-simple icon"></i>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+            <input type="text" id="searchInput" placeholder="Search by email or subject..." onkeyup="filterLogs()">
+            <select id="statusFilter" onchange="filterLogs()">
+                <option value="">All Status</option>
+                <option value="Sent">Sent</option>
+                <option value="Failed">Failed</option>
+                <option value="Pending">Pending</option>
+            </select>
+            <select id="typeFilter" onchange="filterLogs()">
+                <option value="">All Types</option>
+                <option value="Welcome">Welcome</option>
+                <option value="NewRequest">New Request</option>
+                <option value="Approval">Approval</option>
+                <option value="Rejection">Rejection</option>
+                <option value="LowStock">Low Stock</option>
+            </select>
+            <button class="refresh-btn" onclick="loadLogs()">
+                <i class="fa-solid fa-rotate-right"></i> Refresh
+            </button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Recipient Email</th>
+                        <th>Subject</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Sent At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="logsTableBody">
+                    <tr>
+                        <td colspan="7" style="text-align: center;">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- Resend Modal -->
+    <div class="modal" id="resendModal">
+        <div class="modal-content">
+            <h3><i class="fa-solid fa-envelope"></i> Resend Email</h3>
+            <p>Are you sure you want to resend this email to <strong id="resendEmail"></strong>?</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeResendModal()">Cancel</button>
+                <button class="btn-confirm" onclick="confirmResend()">Resend</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/email-logs.js"></script>
+</body>
+</html>

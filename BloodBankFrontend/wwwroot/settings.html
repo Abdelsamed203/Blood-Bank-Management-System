@@ -1,0 +1,318 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - BBMS</title>
+    <button id="toggleSidebar" class="toggle-btn">
+        <i class="fa fa-bars"></i>
+    </button>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/settings.css">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4228/4228684.png">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <img src="https://cdn-icons-png.flaticon.com/512/4228/4228684.png" alt="blood" width="32">
+            </div>
+            <h2>BBMS</h2>
+            <span class="badge-new">v3.0</span>
+        </div>
+        <nav>
+            <a href="dashboard.html">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="donors.html">
+                <i class="fa-solid fa-users"></i>
+                <span>Donors</span>
+                <span class="nav-badge" id="donorsBadge">0</span>
+            </a>
+            <a href="requests.html">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Requests</span>
+                <span class="nav-badge" id="requestsBadge">0</span>
+            </a>
+            <a href="inventory.html">
+                <i class="fa-solid fa-flask-vial"></i>
+                <span>Inventory</span>
+            </a>
+            <a href="reports.html">
+                <i class="fa-regular fa-file-pdf"></i>
+                <span>Reports</span>
+            </a>
+            <a href="activity.html">
+                <i class="fa-regular fa-clock"></i>
+                <span>Activity Log</span>
+            </a>
+            <a href="hospital.html">
+                <i class="fa-solid fa-hospital"></i>
+                <span>Hospital</span>
+            </a>
+            <a href="settings.html" class="active">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+            <a href="profile.html">
+                <i class="fa-regular fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="notifications.html">
+                <i class="fa-regular fa-bell"></i>
+                <span>Notifications</span>
+                <span class="nav-badge" id="notifBadge">0</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info-side">
+                    <span id="userName">Admin</span>
+                    <small id="userEmail">admin@bbms.com</small>
+                </div>
+            </div>
+            <a href="#" onclick="logout()" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="page-header">
+            <div>
+                <h1>Settings</h1>
+                <p>Manage your application preferences</p>
+            </div>
+        </div>
+
+        <div class="settings-tabs">
+            <button class="tab-btn active" data-tab="profile">
+                <i class="fa-regular fa-user"></i> Profile Settings
+            </button>
+            <button class="tab-btn" data-tab="password">
+                <i class="fa-solid fa-lock"></i> Security
+            </button>
+            <button class="tab-btn" data-tab="preferences">
+                <i class="fa-solid fa-sliders-h"></i> Preferences
+            </button>
+            <button class="tab-btn" data-tab="notifications">
+                <i class="fa-regular fa-bell"></i> Notifications
+            </button>
+            <button class="tab-btn" data-tab="system">
+                <i class="fa-solid fa-server"></i> System
+            </button>
+        </div>
+
+        <!-- Profile Settings Tab -->
+        <div id="profileTab" class="tab-content active">
+            <div class="settings-card">
+                <h3><i class="fa-regular fa-user"></i> Personal Information</h3>
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="settingsName" class="settings-input" placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="settingsEmail" class="settings-input" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <input type="text" id="settingsRole" class="settings-input" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>Member Since</label>
+                        <input type="text" id="settingsMemberSince" class="settings-input" disabled>
+                    </div>
+                    <button class="btn-save" onclick="updateProfileSettings()">
+                        <i class="fa-regular fa-floppy-disk"></i> Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Tab -->
+        <div id="passwordTab" class="tab-content">
+            <div class="settings-card">
+                <h3><i class="fa-solid fa-lock"></i> Change Password</h3>
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" id="currentPwd" class="settings-input" placeholder="Enter current password">
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" id="newPwd" class="settings-input" placeholder="Enter new password (min 6 characters)">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" id="confirmPwd" class="settings-input" placeholder="Confirm new password">
+                    </div>
+                    <button class="btn-save" onclick="changePasswordSettings()">
+                        <i class="fa-solid fa-key"></i> Update Password
+                    </button>
+                </div>
+            </div>
+            <div class="settings-card">
+                <h3><i class="fa-solid fa-shield-alt"></i> Two-Factor Authentication</h3>
+                <div class="settings-form">
+                    <div class="toggle-setting">
+                        <div class="toggle-info">
+                            <span>Enable 2FA</span>
+                            <small>Add an extra layer of security to your account</small>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="twoFactorToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <button class="btn-secondary" onclick="setupTwoFactor()" style="margin-top:15px;">
+                        <i class="fa-solid fa-qrcode"></i> Setup 2FA
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preferences Tab -->
+        <div id="preferencesTab" class="tab-content">
+            <div class="settings-card">
+                <h3><i class="fa-solid fa-palette"></i> Appearance</h3>
+                <div class="settings-form">
+                    <div class="toggle-setting">
+                        <div class="toggle-info">
+                            <span>Dark Mode</span>
+                            <small>Switch between light and dark theme</small>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="darkModeToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-setting">
+                        <div class="toggle-info">
+                            <span>Compact View</span>
+                            <small>Reduce spacing for more content</small>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="compactViewToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="settings-card">
+                <h3><i class="fa-solid fa-language"></i> Language & Region</h3>
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label>Language</label>
+                        <select id="languageSelect" class="settings-select">
+                            <option value="en">English</option>
+                            <option value="ar">العربية</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date Format</label>
+                        <select id="dateFormatSelect" class="settings-select">
+                            <option value="us">MM/DD/YYYY</option>
+                            <option value="eu">DD/MM/YYYY</option>
+                            <option value="iso">YYYY-MM-DD</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Tab -->
+        <div id="notificationsTab" class="tab-content">
+            <div class="settings-card">
+                <h3><i class="fa-regular fa-bell"></i> Notification Preferences</h3>
+                <div class="settings-form">
+                    <div class="toggle-setting">
+                        <div class="toggle-info">
+                            <span>Email Notifications</span>
+                            <small>Receive email updates about your account</small>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="emailNotifToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-setting">
+                        <div class="toggle-info">
+                            <span>Push Notifications</span>
+                            <small>Get real-time alerts in browser</small>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="pushNotifToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-setting">
+                        <div class="toggle-info">
+                            <span>Blood Request Alerts</span>
+                            <small>Notify when new blood requests are created</small>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="requestAlertsToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-setting">
+                        <div class="toggle-info">
+                            <span>Low Inventory Alerts</span>
+                            <small>Alert when blood stock is running low</small>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="inventoryAlertsToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Tab -->
+        <div id="systemTab" class="tab-content">
+            <div class="settings-card">
+                <h3><i class="fa-solid fa-circle-info"></i> System Information</h3>
+                <div class="info-list">
+                    <div class="info-row"><span>Version</span><strong>3.0.0</strong></div>
+                    <div class="info-row"><span>Build Date</span><strong>April 20, 2026</strong></div>
+                    <div class="info-row"><span>API Status</span><strong class="status-online">● Online</strong></div>
+                    <div class="info-row"><span>Database</span><strong class="status-online">● Connected</strong></div>
+                </div>
+            </div>
+            <div class="settings-card">
+                <h3><i class="fa-solid fa-database"></i> Data Management</h3>
+                <div class="settings-form">
+                    <button class="btn-danger" onclick="exportData()">
+                        <i class="fa-solid fa-download"></i> Export All Data
+                    </button>
+                    <button class="btn-danger" onclick="clearCache()" style="margin-top:10px;">
+                        <i class="fa-solid fa-trash"></i> Clear Cache
+                    </button>
+                </div>
+            </div>
+            <div class="settings-card">
+                <h3><i class="fa-solid fa-rotate-right"></i> Backup & Restore</h3>
+                <div class="settings-form">
+                    <button class="btn-secondary" onclick="createBackup()">
+                        <i class="fa-solid fa-database"></i> Create Backup
+                    </button>
+                    <button class="btn-secondary" onclick="restoreBackup()" style="margin-top:10px;">
+                        <i class="fa-solid fa-upload"></i> Restore Backup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/sidebar.js"></script>
+    <script src="js/settings.js"></script>
+</body>
+</html>

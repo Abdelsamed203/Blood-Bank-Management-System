@@ -1,0 +1,334 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital - BBMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/hospital.css">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4228/4228684.png">
+</head>
+<body>
+
+    <!-- Toggle Button -->
+    <button id="toggleSidebar" class="toggle-btn">
+        <i class="fa fa-bars"></i>
+    </button>
+
+    <div id="overlay"></div>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <img src="https://cdn-icons-png.flaticon.com/512/4228/4228684.png" alt="blood" width="32">
+            </div>
+            <h2>BBMS</h2>
+            <span class="badge-new">v3.0</span>
+        </div>
+        <nav>
+            <a href="dashboard.html">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="donors.html">
+                <i class="fa-solid fa-users"></i>
+                <span>Donors</span>
+                <span class="nav-badge" id="donorsBadge">0</span>
+            </a>
+            <a href="requests.html">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Requests</span>
+                <span class="nav-badge" id="requestsBadge">0</span>
+            </a>
+            <a href="inventory.html">
+                <i class="fa-solid fa-flask-vial"></i>
+                <span>Inventory</span>
+            </a>
+            <a href="reports.html">
+                <i class="fa-regular fa-file-pdf"></i>
+                <span>Reports</span>
+            </a>
+            <a href="activity.html">
+                <i class="fa-regular fa-clock"></i>
+                <span>Activity Log</span>
+            </a>
+            <a href="hospital.html" class="active">
+                <i class="fa-solid fa-hospital"></i>
+                <span>Hospital</span>
+            </a>
+            <a href="appointments.html">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Appointments</span>
+            </a>
+            <a href="settings.html">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+            <a href="profile.html">
+                <i class="fa-regular fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="notifications.html">
+                <i class="fa-regular fa-bell"></i>
+                <span>Notifications</span>
+                <span class="nav-badge" id="notifBadge">0</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info-side">
+                    <span id="userName">Admin</span>
+                    <small id="userEmail">admin@bbms.com</small>
+                </div>
+            </div>
+            <a href="#" onclick="logout()" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fa-solid fa-hospital"></i> Hospital Management</h1>
+                <p>Manage bed capacity and patient flow</p>
+            </div>
+            <button class="btn-primary" onclick="refreshStats()">
+                <i class="fa-solid fa-rotate-right"></i> Refresh
+            </button>
+        </div>
+
+        <!-- Stats Cards Row 1 -->
+        <div class="hospital-stats">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span>Total Beds</span>
+                    <h3 id="totalBeds">0</h3>
+                </div>
+                <div class="stat-icon">
+                    <i class="fa-solid fa-bed"></i>
+                    <button class="edit-icon-btn" onclick="openEditModal('beds')">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span>Available Beds</span>
+                    <h3 id="availableBeds">0</h3>
+                </div>
+                <div class="stat-icon">
+                    <i class="fa-solid fa-bed-pulse"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span>Occupancy Rate</span>
+                    <h3 id="occupancyRate">0%</h3>
+                </div>
+                <div class="stat-icon">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <span>Last Updated</span>
+                    <h4 id="lastUpdated">-</h4>
+                </div>
+                <div class="stat-icon">
+                    <i class="fa-regular fa-clock"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bed Capacity Overview -->
+        <div class="hospital-card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-chart-simple"></i> Bed Capacity Overview</h3>
+                <button class="edit-btn" onclick="openEditModal('beds')">
+                    <i class="fa-regular fa-pen-to-square"></i> Edit
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="capacity-display">
+                    <div class="capacity-number">
+                        <span class="label">Total Beds</span>
+                        <span class="value" id="displayTotalBeds">0</span>
+                    </div>
+                    <div class="capacity-number">
+                        <span class="label">Occupied Beds</span>
+                        <span class="value" id="occupiedBeds">0</span>
+                    </div>
+                    <div class="capacity-number">
+                        <span class="label">Available Beds</span>
+                        <span class="value" id="displayAvailableBeds">0</span>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Occupancy Rate</span>
+                        <span id="occupancyPercent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="occupancyFill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Flow Cards -->
+        <div class="hospital-cards">
+            <div class="hospital-card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-hospital-user"></i> Admissions</h3>
+                    <button class="edit-btn" onclick="openEditModal('admitted')">
+                        <i class="fa-regular fa-pen-to-square"></i> Edit
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="stats-display">
+                        <div class="stat-item">
+                            <i class="fa-solid fa-calendar-day"></i>
+                            <div>
+                                <span class="stat-label">Admitted Today</span>
+                                <span class="stat-value" id="admittedToday">0</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fa-solid fa-calendar-week"></i>
+                            <div>
+                                <span class="stat-label">This Week</span>
+                                <span class="stat-value" id="admittedWeek">0</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fa-solid fa-calendar-alt"></i>
+                            <div>
+                                <span class="stat-label">This Month</span>
+                                <span class="stat-value" id="admittedMonth">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hospital-card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-person-walking-arrow-right"></i> Discharges</h3>
+                    <button class="edit-btn" onclick="openEditModal('discharged')">
+                        <i class="fa-regular fa-pen-to-square"></i> Edit
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="stats-display">
+                        <div class="stat-item">
+                            <i class="fa-solid fa-calendar-day"></i>
+                            <div>
+                                <span class="stat-label">Discharged Today</span>
+                                <span class="stat-value" id="dischargedToday">0</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fa-solid fa-calendar-week"></i>
+                            <div>
+                                <span class="stat-label">This Week</span>
+                                <span class="stat-value" id="dischargedWeek">0</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fa-solid fa-calendar-alt"></i>
+                            <div>
+                                <span class="stat-label">This Month</span>
+                                <span class="stat-value" id="dischargedMonth">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Card -->
+            <div class="hospital-card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-chart-pie"></i> Quick Stats</h3>
+                </div>
+                <div class="card-body">
+                    <div class="stats-display">
+                        <div class="stat-item">
+                            <i class="fa-solid fa-percent"></i>
+                            <div>
+                                <span class="stat-label">Occupancy Rate</span>
+                                <span class="stat-value" id="quickOccupancyRate">0%</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fa-solid fa-bed"></i>
+                            <div>
+                                <span class="stat-label">Available Beds</span>
+                                <span class="stat-value" id="quickAvailableBeds">0</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                            <div>
+                                <span class="stat-label">Daily Average</span>
+                                <span class="stat-value" id="dailyAvg">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="chart-card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-chart-line"></i> Weekly Admissions & Discharges</h3>
+                <div class="chart-controls">
+                    <select id="chartType" class="chart-select">
+                        <option value="both">Both</option>
+                        <option value="admissions">Admissions Only</option>
+                        <option value="discharges">Discharges Only</option>
+                    </select>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="hospitalChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content small">
+            <div class="modal-header">
+                <h3 id="modalTitle"><i class="fa-solid fa-pen"></i> Edit</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label id="modalLabel">Value</label>
+                    <input type="number" id="editValue" class="modal-input" placeholder="Enter new value">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-save" onclick="saveEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript files -->
+    <script src="js/sidebar.js"></script>
+    <script src="js/hospital.js"></script>
+    <script>
+        // تهيئة الشريط الجانبي عند تحميل الصفحة
+        if (typeof initSidebar === 'function') {
+            initSidebar();
+        }
+    </script>
+</body>
+</html>

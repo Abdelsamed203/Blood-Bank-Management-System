@@ -1,0 +1,410 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Response - BBMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0418 0%, #120c2c 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .response-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .blood-icon {
+            font-size: 80px;
+            color: #ff2d6f;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .request-details {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .detail-label {
+            color: #a0a0c0;
+            font-size: 13px;
+        }
+
+        .detail-value {
+            color: white;
+            font-weight: 600;
+        }
+
+        .blood-type-badge {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .timer {
+            background: rgba(168, 85, 247, 0.2);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+            .timer span {
+                font-size: 32px;
+                font-weight: bold;
+                color: #f59e0b;
+            }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .btn-accept {
+            flex: 1;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+            .btn-accept:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px rgba(34, 197, 94, 0.3);
+            }
+
+        .btn-decline {
+            flex: 1;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            padding: 14px;
+            border-radius: 12px;
+            color: #ef4444;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+            .btn-decline:hover {
+                background: #ef4444;
+                color: white;
+            }
+
+        .message-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            color: white;
+            font-family: inherit;
+            resize: vertical;
+            margin-top: 10px;
+        }
+
+            textarea:focus {
+                outline: none;
+                border-color: #a855f7;
+            }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .status-success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid #22c55e;
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .status-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid #f59e0b;
+        }
+
+        .expired {
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="response-container" id="responseContainer">
+        <div class="blood-icon">
+            <i class="fa-solid fa-droplet"></i>
+        </div>
+        <h1>Blood Donation Request</h1>
+        <p style="color: #a0a0c0;">A patient needs your help</p>
+
+        <div class="request-details" id="requestDetails">
+            <div class="detail-row">
+                <span class="detail-label">Blood Type</span>
+                <span class="detail-value blood-type-badge" id="bloodType">-</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Patient Name</span>
+                <span class="detail-value" id="patientName">-</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Hospital</span>
+                <span class="detail-value" id="hospital">-</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Quantity</span>
+                <span class="detail-value" id="quantity">-</span>
+            </div>
+        </div>
+
+        <div class="timer" id="timerBox">
+            <i class="fa-regular fa-clock"></i>
+            <span id="timer">30:00</span>
+            <p>Time left to respond</p>
+        </div>
+
+        <div id="actionArea">
+            <div class="action-buttons">
+                <button class="btn-accept" onclick="respondToMatch('Accept')">
+                    <i class="fa-solid fa-check"></i> I Can Donate
+                </button>
+                <button class="btn-decline" onclick="respondToMatch('Decline')">
+                    <i class="fa-solid fa-xmark"></i> Cannot Donate
+                </button>
+            </div>
+
+            <div class="message-box">
+                <label style="color: #a0a0c0; font-size: 13px;">Optional Message (for hospital):</label>
+                <textarea id="donorMessage" rows="3" placeholder="Any notes for the hospital?"></textarea>
+            </div>
+        </div>
+
+        <div id="statusMessage" style="display: none;"></div>
+    </div>
+
+    <script>
+        const API_BASE = "https://localhost:7074/api";
+        let matchingId = null;
+        let requestId = null;
+        let donorId = null;
+        let expiryTime = null;
+        let timerInterval = null;
+
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        function authHeaders() {
+            return {
+                'Authorization': 'Bearer ' + getToken(),
+                'Content-Type': 'application/json'
+            };
+        }
+
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        async function loadRequestDetails() {
+            requestId = getQueryParam('requestId');
+            donorId = getQueryParam('donorId');
+
+            if (!requestId || !donorId) {
+                showMessage('Invalid request. Please try again.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/Request/${requestId}`, {
+                    headers: authHeaders()
+                });
+
+                if (response.ok) {
+                    const request = await response.json();
+                    document.getElementById('bloodType').innerText = request.bloodType;
+                    document.getElementById('patientName').innerText = request.patientName;
+                    document.getElementById('hospital').innerText = request.hospitalName;
+                    document.getElementById('quantity').innerText = request.quantity + ' units';
+
+                    await loadMatchingRequest();
+                } else {
+                    showMessage('Failed to load request details', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Connection error', 'error');
+            }
+        }
+
+        async function loadMatchingRequest() {
+            try {
+                const response = await fetch(`${API_BASE}/Matching/request/${requestId}`, {
+                    headers: authHeaders()
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const myMatch = data.matches.find(m => m.donorId == donorId);
+
+                    if (myMatch) {
+                        matchingId = myMatch.id;
+                        expiryTime = new Date(myMatch.expiresAt);
+                        startTimer();
+
+                        if (myMatch.status !== 'Pending') {
+                            disableResponse(myMatch.status);
+                        }
+                    } else {
+                        showMessage('You have already responded to this request or it expired.', 'warning');
+                        disableResponse('Completed');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading match:', error);
+            }
+        }
+
+        function startTimer() {
+            if (!expiryTime) return;
+
+            timerInterval = setInterval(() => {
+                const now = new Date();
+                const diff = expiryTime - now;
+
+                if (diff <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timer').innerText = '00:00';
+                    showMessage('This request has expired. No more responses accepted.', 'warning');
+                    disableResponse('Expired');
+                } else {
+                    const minutes = Math.floor(diff / 60000);
+                    const seconds = Math.floor((diff % 60000) / 1000);
+                    document.getElementById('timer').innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        async function respondToMatch(response) {
+            if (!matchingId) {
+                showMessage('No active match found', 'error');
+                return;
+            }
+
+            const message = document.getElementById('donorMessage').value;
+
+            try {
+                const res = await fetch(`${API_BASE}/Matching/${matchingId}/respond`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({
+                        response: response,
+                        message: message
+                    })
+                });
+
+                if (res.ok) {
+                    if (response === 'Accept') {
+                        showMessage('Thank you for your generosity! The hospital will contact you soon.', 'success');
+                    } else {
+                        showMessage('Thank you for letting us know. We will find another donor.', 'success');
+                    }
+                    disableResponse('Completed');
+                    clearInterval(timerInterval);
+                } else {
+                    const error = await res.json();
+                    showMessage(error.message || 'Failed to submit response', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Connection error', 'error');
+            }
+        }
+
+        function disableResponse(reason) {
+            const actionArea = document.getElementById('actionArea');
+            actionArea.innerHTML = `<div class="status-message status-warning">
+                <i class="fa-solid fa-info-circle"></i>
+                Response no longer available: ${reason}
+            </div>`;
+        }
+
+        function showMessage(msg, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.className = `status-message status-${type === 'success' ? 'success' : (type === 'error' ? 'error' : 'warning')}`;
+            statusDiv.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle' : (type === 'error' ? 'fa-exclamation-circle' : 'fa-clock')}"></i> ${msg}`;
+            statusDiv.style.display = 'block';
+
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = getToken();
+            if (!token) {
+                window.location.href = 'index.html';
+                return;
+            }
+            loadRequestDetails();
+        });
+    </script>
+</body>
+</html>

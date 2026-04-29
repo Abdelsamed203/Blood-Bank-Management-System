@@ -1,0 +1,240 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - BBMS</title>
+    <button id="toggleSidebar" class="toggle-btn">
+        <i class="fa fa-bars"></i>
+    </button>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/profile.css">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4228/4228684.png">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <img src="https://cdn-icons-png.flaticon.com/512/4228/4228684.png" alt="blood" width="32">
+            </div>
+            <h2>BBMS</h2>
+            <span class="badge-new">v3.0</span>
+        </div>
+        <nav>
+            <a href="dashboard.html">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="donors.html">
+                <i class="fa-solid fa-users"></i>
+                <span>Donors</span>
+                <span class="nav-badge" id="donorsBadge">0</span>
+            </a>
+            <a href="requests.html">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Requests</span>
+                <span class="nav-badge" id="requestsBadge">0</span>
+            </a>
+            <a href="inventory.html">
+                <i class="fa-solid fa-flask-vial"></i>
+                <span>Inventory</span>
+            </a>
+            <a href="reports.html">
+                <i class="fa-regular fa-file-pdf"></i>
+                <span>Reports</span>
+            </a>
+            <a href="activity.html">
+                <i class="fa-regular fa-clock"></i>
+                <span>Activity Log</span>
+            </a>
+            <a href="hospital.html">
+                <i class="fa-solid fa-hospital"></i>
+                <span>Hospital</span>
+            </a>
+            <a href="appointments.html">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Appointments</span>
+            </a>
+            <a href="settings.html">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+            <a href="profile.html" class="active">
+                <i class="fa-regular fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="notifications.html">
+                <i class="fa-regular fa-bell"></i>
+                <span>Notifications</span>
+                <span class="nav-badge" id="notifBadge">0</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info-side">
+                    <span id="userName">Admin</span>
+                    <small id="userEmail">admin@bbms.com</small>
+                </div>
+            </div>
+            <a href="#" onclick="logout()" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="page-header">
+            <div>
+                <h1>My Profile</h1>
+                <p>View and manage your account information</p>
+            </div>
+            <button class="btn-primary" onclick="openEditModal()">
+                <i class="fa-regular fa-pen-to-square"></i> Edit Profile
+            </button>
+            <button class="btn-secondary" onclick="openPasswordModal()" style="margin-left: 10px;">
+                <i class="fa-solid fa-key"></i> Change Password
+            </button>
+        </div>
+
+        <!-- Profile Stats Cards -->
+        <div class="profile-stats">
+            <div class="stat-card purple">
+                <div class="stat-info">
+                    <h3 id="memberSince">-</h3>
+                    <span>Member Since</span>
+                </div>
+                <div class="stat-icon"><i class="fa-regular fa-calendar"></i></div>
+            </div>
+            <div class="stat-card cyan">
+                <div class="stat-info">
+                    <h3 id="totalDonations">0</h3>
+                    <span>Total Donations</span>
+                </div>
+                <div class="stat-icon"><i class="fa-solid fa-droplet"></i></div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-info">
+                    <h3 id="totalRequests">0</h3>
+                    <span>Total Requests</span>
+                </div>
+                <div class="stat-icon"><i class="fa-solid fa-file-lines"></i></div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-info">
+                    <h3 id="lastLogin">-</h3>
+                    <span>Last Login</span>
+                </div>
+                <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+            </div>
+        </div>
+
+        <!-- Profile Info Card -->
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar-upload">
+                    <div class="profile-avatar-large" id="profileAvatarLarge">A</div>
+                    <label for="avatarUpload" class="upload-btn">
+                        <i class="fa-solid fa-camera"></i>
+                    </label>
+                    <input type="file" id="avatarUpload" accept="image/*" style="display:none" onchange="uploadAvatar()">
+                </div>
+                <div class="profile-badge">
+                    <span class="role-badge" id="userRole">Admin</span>
+                </div>
+            </div>
+            <div class="profile-info">
+                <div class="info-group">
+                    <label>Full Name</label>
+                    <div class="info-value" id="profileName">-</div>
+                </div>
+                <div class="info-group">
+                    <label>Email Address</label>
+                    <div class="info-value" id="profileEmail">-</div>
+                </div>
+                <div class="info-group">
+                    <label>Role</label>
+                    <div class="info-value" id="profileRole">-</div>
+                </div>
+                <div class="info-group">
+                    <label>Account Created</label>
+                    <div class="info-value" id="profileCreatedAt">-</div>
+                </div>
+                <div class="info-group">
+                    <label>Last Login</label>
+                    <div class="info-value" id="profileLastLogin">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Section -->
+        <div class="activity-section">
+            <h3><i class="fa-regular fa-clock"></i> Recent Activity</h3>
+            <div class="activity-list" id="activityList">
+                <div class="loading-state">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <p>Loading activity...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-regular fa-pen-to-square"></i> Edit Profile</h3>
+                <button class="close-modal" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="editName" class="modal-input" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="editEmail" class="modal-input" placeholder="Enter your email">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                <button class="btn-save" onclick="updateProfile()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-lock"></i> Change Password</h3>
+                <button class="close-modal" onclick="closePasswordModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <input type="password" id="currentPassword" class="modal-input" placeholder="Enter current password">
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="newPassword" class="modal-input" placeholder="Enter new password (min 6 characters)">
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" id="confirmPassword" class="modal-input" placeholder="Confirm new password">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closePasswordModal()">Cancel</button>
+                <button class="btn-save" onclick="changePassword()">Update Password</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/sidebar.js"></script>
+    <script src="js/profile.js"></script>
+</body>
+</html>

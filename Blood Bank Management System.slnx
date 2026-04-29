@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BloodBankAPI/BloodBankAPI.csproj" />
+  <Project Path="BloodBankFrontend/BloodBankFrontend.csproj" Id="3074f1c1-6ac9-4abb-baae-a1d5ec8a122b" />
+</Solution>

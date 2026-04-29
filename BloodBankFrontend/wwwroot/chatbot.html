@@ -1,0 +1,271 @@
+﻿<!--<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - BBMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4228/4228684.png">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <img src="https://cdn-icons-png.flaticon.com/512/4228/4228684.png" alt="blood" width="32">
+            </div>
+            <h2>BBMS</h2>
+            <span class="badge-new">v3.0</span>
+        </div>
+        <nav>
+            <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></a>
+            <a href="donors.html"><i class="fa-solid fa-users"></i><span>Donors</span><span class="nav-badge" id="donorsBadge">0</span></a>
+            <a href="requests.html"><i class="fa-solid fa-file-lines"></i><span>Requests</span><span class="nav-badge" id="requestsBadge">0</span></a>
+            <a href="inventory.html"><i class="fa-solid fa-flask-vial"></i><span>Inventory</span></a>
+            <a href="reports.html"><i class="fa-regular fa-file-pdf"></i><span>Reports</span></a>
+            <a href="activity.html"><i class="fa-regular fa-clock"></i><span>Activity Log</span></a>
+            <a href="hospital.html"><i class="fa-solid fa-hospital"></i><span>Hospital</span></a>
+            <a href="settings.html"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+            <a href="profile.html"><i class="fa-regular fa-user"></i><span>Profile</span></a>
+            <a href="notifications.html"><i class="fa-regular fa-bell"></i><span>Notifications</span></a>
+            <a href="chatbot.html" class="active"><i class="fa-solid fa-robot"></i><span>AI Assistant</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info-side">
+                    <span id="userName">Admin</span>
+                    <small id="userEmail">admin@bbms.com</small>
+                </div>
+            </div>
+            <a href="#" onclick="logout()" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fa-solid fa-robot"></i> AI Assistant</h1>
+                <p>Your intelligent blood bank assistant - Ask me anything!</p>
+            </div>
+            <button class="btn-primary" onclick="clearChat()">
+                <i class="fa-solid fa-trash"></i> Clear Chat
+            </button>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    <div class="message-avatar">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-text">
+                            Hello! 👋 I'm your BBMS AI Assistant.<br><br>
+                            I can help you with:<br>
+                            • 📊 Dashboard statistics and reports<br>
+                            • 🩸 Blood type information and compatibility<br>
+                            • 📝 Donor and request management<br>
+                            • 🏥 Hospital and inventory queries<br>
+                            • ❓ Any questions about the system<br><br>
+                            How can I help you today?
+                        </div>
+                        <div class="message-time">Just now</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <textarea id="chatInput" placeholder="Type your message here..." rows="1" onkeypress="handleKeyPress(event)"></textarea>
+                    <button class="send-btn" onclick="sendMessage()">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="chat-suggestions">
+                    <button class="suggestion-btn" onclick="sendSuggestion('What are the different blood types?')">🩸 Blood types?</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('Who can donate to O-?')">💉 O- donation</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('How to become a donor?')">📝 Become a donor</button>
+                    <button class="suggestion-btn" onclick="sendSuggestion('Show me dashboard stats')">📊 Dashboard stats</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/common.js"></script>
+    <script src="js/chatbot.js"></script>
+</body>
+</html>-->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>BBMS ChatBot</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg,#0f172a,#1e1b4b);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .chat-box {
+            width: 400px;
+            height: 600px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            padding: 15px;
+            background: rgba(168,85,247,0.3);
+            color: white;
+            font-weight: bold;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .msg {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 15px;
+            max-width: 70%;
+        }
+
+        .me {
+            background: #a855f7;
+            color: white;
+            margin-right: auto;
+        }
+
+        .bot {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            margin-left: auto;
+        }
+
+        .input-box {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            margin-right: 10px;
+            border: none;
+            background: #a855f7;
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="chat-box">
+
+        <div class="header">
+            🤖 BBMS Assistant
+        </div>
+
+        <div class="messages" id="messages"></div>
+
+        <div class="input-box">
+            <input id="msg" placeholder="اكتب سؤالك...">
+            <button onclick="send()">➤</button>
+        </div>
+
+    </div>
+
+    <script>
+
+        const API = "https://localhost:7074/api";
+
+        function addMessage(text, type) {
+            const div = document.createElement("div");
+            div.className = "msg " + type;
+            div.innerText = text;
+            document.getElementById("messages").appendChild(div);
+        }
+
+        // 👇 الذكاء هنا
+        async function botReply(message) {
+
+            message = message.toLowerCase();
+
+            // donors
+            if (message.includes("متبرعين")) {
+                let res = await fetch(API + "/Donor?page=1&pageSize=100");
+                let data = await res.json();
+                return "عدد المتبرعين: " + data.length;
+            }
+
+            // blood
+            if (message.includes("دم")) {
+                let res = await fetch(API + "/Blood");
+                let data = await res.json();
+                return "عدد وحدات الدم: " + data.length;
+            }
+
+            // requests
+            if (message.includes("طلبات")) {
+                let res = await fetch(API + "/Request");
+                let data = await res.json();
+                return "عدد الطلبات: " + data.length;
+            }
+
+            return "🤖 مش فاهم سؤالك، حاول تكتب (متبرعين - دم - طلبات)";
+        }
+
+        async function send() {
+
+            const input = document.getElementById("msg");
+            const text = input.value;
+
+            if (!text) return;
+
+            addMessage(text, "me");
+
+            input.value = "";
+
+            // loading
+            addMessage("...", "bot");
+
+            let reply = await botReply(text);
+
+            document.getElementById("messages").lastChild.remove();
+
+            addMessage(reply, "bot");
+        }
+
+    </script>
+
+</body>
+</html>

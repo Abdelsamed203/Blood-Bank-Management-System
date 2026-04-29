@@ -1,0 +1,141 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Settings - BBMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/email-style.css">
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fa-solid fa-droplet"></i> BBMS</h2>
+            <p>Blood Bank Management System</p>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item">
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="donors.html">
+                    <i class="fa-solid fa-hand-holding-heart"></i>
+                    <span>Donors</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="requests.html">
+                    <i class="fa-solid fa-truck-medical"></i>
+                    <span>Requests</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="appointments.html">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Appointments</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="email-logs.html">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>Email Logs</span>
+                </a>
+            </div>
+            <div class="nav-item active">
+                <a href="email-settings.html">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Email Settings</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="settings.html">
+                    <i class="fa-solid fa-user-gear"></i>
+                    <span>Settings</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="top-bar">
+            <button class="toggle-btn" id="toggleSidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="user-info-side">
+                <div class="avatar" id="avatar">A</div>
+                <div>
+                    <div style="color: white; font-weight: 500;" id="userName">Admin</div>
+                    <div style="color: #a0a0c0; font-size: 11px;" id="userEmail">admin@bbms.com</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Form -->
+        <div class="settings-container">
+            <h2><i class="fa-solid fa-envelope"></i> Email Configuration</h2>
+            <p>Configure SMTP settings for sending real emails. Get free SMTP from <strong style="color: #a855f7;">Brevo.com</strong> (300 emails/day free)</p>
+
+            <div class="settings-grid">
+                <div class="setting-group">
+                    <label><i class="fa-solid fa-server"></i> SMTP Host</label>
+                    <input type="text" id="smtpHost" placeholder="smtp-relay.brevo.com">
+                </div>
+                <div class="setting-group">
+                    <label><i class="fa-solid fa-plug"></i> SMTP Port</label>
+                    <input type="number" id="smtpPort" placeholder="587">
+                </div>
+                <div class="setting-group">
+                    <label><i class="fa-solid fa-user"></i> SMTP Username</label>
+                    <input type="text" id="smtpUser" placeholder="your-email@brevo.com">
+                </div>
+                <div class="setting-group">
+                    <label><i class="fa-solid fa-key"></i> SMTP Password (API Key)</label>
+                    <input type="password" id="smtpPassword" placeholder="Enter your Brevo API key">
+                </div>
+                <div class="setting-group">
+                    <label><i class="fa-solid fa-envelope"></i> From Email</label>
+                    <input type="email" id="fromEmail" placeholder="noreply@bbms.com">
+                </div>
+                <div class="setting-group">
+                    <label><i class="fa-solid fa-tag"></i> From Name</label>
+                    <input type="text" id="fromName" placeholder="BBMS - Blood Bank">
+                </div>
+                <div class="setting-group">
+                    <label><i class="fa-solid fa-chart-line"></i> Low Stock Threshold (Units)</label>
+                    <input type="number" id="lowStockThreshold" placeholder="10">
+                </div>
+            </div>
+
+            <div class="settings-actions">
+                <button class="btn-test" onclick="testEmail()">
+                    <i class="fa-solid fa-paper-plane"></i> Send Test Email
+                </button>
+                <button class="btn-save" onclick="saveSettings()">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Email Modal -->
+    <div class="test-modal" id="testModal">
+        <div class="modal-content" style="background: #1e1a3a; border-radius: 20px; padding: 25px; width: 400px;">
+            <h3 style="color: white; margin-bottom: 20px;">Send Test Email</h3>
+            <input type="email" id="testEmail" placeholder="Enter your email address" style="width: 100%; padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.4); border: 1px solid #a855f7; color: white; margin-bottom: 20px;">
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button onclick="closeTestModal()" class="btn-cancel">Cancel</button>
+                <button onclick="sendTestEmail()" class="btn-confirm">Send Test</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/email-settings.js"></script>
+</body>
+</html>

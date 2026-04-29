@@ -1,0 +1,163 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - BBMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/notifications.css">
+</head>
+<body>
+
+    <button id="toggleSidebar" class="toggle-btn">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-droplet"></i>
+            <h2>BBMS</h2>
+            <span class="badge-new">v3.0</span>
+        </div>
+        <nav>
+            <a href="dashboard.html">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="donors.html">
+                <i class="fa-solid fa-users"></i>
+                <span>Donors</span>
+                <span class="nav-badge" id="donorsBadge">0</span>
+            </a>
+            <a href="requests.html">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Requests</span>
+                <span class="nav-badge" id="requestsBadge">0</span>
+            </a>
+            <a href="appointments.html">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Appointments</span>
+            </a>
+            <a href="inventory.html">
+                <i class="fa-solid fa-flask-vial"></i>
+                <span>Inventory</span>
+            </a>
+            <a href="reports.html">
+                <i class="fa-regular fa-file-pdf"></i>
+                <span>Reports</span>
+            </a>
+            <a href="settings.html">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+            <a href="profile.html">
+                <i class="fa-regular fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="notifications.html" class="active">
+                <i class="fa-regular fa-bell"></i>
+                <span>Notifications</span>
+                <span class="nav-badge" id="notifBadge">0</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info-side">
+                    <span id="userName">Admin</span>
+                    <small id="userEmail">admin@bbms.com</small>
+                </div>
+            </div>
+            <a href="#" onclick="logout()" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="content" id="mainContent">
+        <div class="notifications-header">
+            <div>
+                <h1><i class="fa-regular fa-bell"></i> Notifications</h1>
+                <p>All system alerts and updates</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-mark-all" onclick="markAllAsRead()">
+                    <i class="fa-regular fa-circle-check"></i> Mark All as Read
+                </button>
+                <button class="btn-delete-all" onclick="openDeleteModal()">
+                    <i class="fa-regular fa-trash-can"></i> Delete All
+                </button>
+            </div>
+        </div>
+
+        <div class="notif-stats">
+            <div class="stat-badge total">
+                <i class="fa-regular fa-bell"></i>
+                <span>Total: <strong id="totalCount">0</strong></span>
+            </div>
+            <div class="stat-badge unread">
+                <i class="fa-regular fa-envelope"></i>
+                <span>Unread: <strong id="unreadCount">0</strong></span>
+            </div>
+            <div class="stat-badge read">
+                <i class="fa-regular fa-envelope-open"></i>
+                <span>Read: <strong id="readCount">0</strong></span>
+            </div>
+        </div>
+
+        <div class="notif-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="unread">Unread</button>
+            <button class="filter-btn" data-filter="read">Read</button>
+            <button class="filter-btn" data-filter="blood_request">Blood Requests</button>
+            <button class="filter-btn" data-filter="low_stock">Low Stock</button>
+            <button class="filter-btn" data-filter="appointment_reminder">Appointments</button>
+        </div>
+
+        <div class="notifications-container" id="notificationsList">
+            <div class="loading-notifications">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <p>Loading notifications...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-trash-can"></i> Confirm Delete</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete all notifications?</p>
+                <p class="warning-text">⚠️ This action cannot be undone</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-save" id="confirmDeleteBtn">Delete All</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="detailModal" class="modal">
+        <div class="modal-content detail-modal">
+            <div class="modal-header">
+                <h3><i class="fa-regular fa-bell"></i> Notification Details</h3>
+                <button class="close-modal" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="detailBody"></div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="goToLink()">View Related Page</button>
+                <button class="btn-cancel" onclick="closeDetailModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <script src="js/notifications.js"></script>
+</body>
+</html>

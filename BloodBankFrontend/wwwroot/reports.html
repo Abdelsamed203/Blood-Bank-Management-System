@@ -1,0 +1,238 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - BBMS</title>
+    <button id="toggleSidebar" class="toggle-btn">
+        <i class="fa fa-bars"></i>
+    </button>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="css/reports.css">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4228/4228684.png">
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <img src="https://cdn-icons-png.flaticon.com/512/4228/4228684.png" alt="blood" width="32">
+            </div>
+            <h2>BBMS</h2>
+            <a href="reports.html">reports.html</a>
+            <span class="badge-new">v3.0</span>
+        </div>
+        <nav>
+            <a href="dashboard.html">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="donors.html">
+                <i class="fa-solid fa-users"></i>
+                <span>Donors</span>
+                <span class="nav-badge" id="donorsBadge">0</span>
+            </a>
+            <a href="requests.html">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Requests</span>
+                <span class="nav-badge" id="requestsBadge">0</span>
+            </a>
+            <a href="inventory.html">
+                <i class="fa-solid fa-flask-vial"></i>
+                <span>Inventory</span>
+            </a>
+            <a href="reports.html" class="active">
+                <i class="fa-regular fa-file-pdf"></i>
+                <span>Reports</span>
+            </a>
+            <a href="activity.html">
+                <i class="fa-regular fa-clock"></i>
+                <span>Activity Log</span>
+            </a>
+            <a href="hospital.html">
+                <i class="fa-solid fa-hospital"></i>
+                <span>Hospital</span>
+            </a>
+            <a href="appointments.html">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Appointments</span>
+            </a>
+            <a href="settings.html">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+            <a href="profile.html">
+                <i class="fa-regular fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="notifications.html">
+                <i class="fa-regular fa-bell"></i>
+                <span>Notifications</span>
+                <span class="nav-badge" id="notifBadge">0</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info-side">
+                    <span id="userName">Admin</span>
+                    <small id="userEmail">admin@bbms.com</small>
+                </div>
+            </div>
+            <a href="#" onclick="logout()" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="page-header">
+            <div>
+                <h1>Reports & Analytics</h1>
+                <p>Generate and download reports</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-primary" onclick="generateReport()">
+                    <i class="fa-solid fa-chart-line"></i> Generate Report
+                </button>
+                <button class="btn-secondary" onclick="exportToPDF()">
+                    <i class="fa-regular fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="btn-secondary" onclick="exportToExcel()">
+                    <i class="fa-regular fa-file-excel"></i> Export Excel
+                </button>
+            </div>
+        </div>
+
+        <!-- Report Filters -->
+        <div class="report-filters">
+            <div class="filter-group">
+                <label>Report Type</label>
+                <select id="reportType" class="filter-select">
+                    <option value="donors">Donors Report</option>
+                    <option value="requests">Requests Report</option>
+                    <option value="inventory">Inventory Report</option>
+                    <option value="financial">Financial Report</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Date Range</label>
+                <select id="dateRange" class="filter-select">
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                    <option value="year">This Year</option>
+                    <option value="custom">Custom Range</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Format</label>
+                <select id="reportFormat" class="filter-select">
+                    <option value="pdf">PDF Document</option>
+                    <option value="excel">Excel Spreadsheet</option>
+                    <option value="csv">CSV File</option>
+                </select>
+            </div>
+            <button class="btn-apply" onclick="applyFilters()">
+                <i class="fa-solid fa-magnifying-glass"></i> Apply
+            </button>
+        </div>
+
+        <!-- Report Cards -->
+        <div class="report-cards">
+            <div class="report-card">
+                <div class="report-icon purple">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="report-info">
+                    <h3 id="totalDonorsReport">0</h3>
+                    <span>Total Donors</span>
+                </div>
+                <div class="report-trend up">
+                    <i class="fa-solid fa-arrow-up"></i> +12.5%
+                </div>
+            </div>
+            <div class="report-card">
+                <div class="report-icon pink">
+                    <i class="fa-solid fa-file-lines"></i>
+                </div>
+                <div class="report-info">
+                    <h3 id="totalRequestsReport">0</h3>
+                    <span>Total Requests</span>
+                </div>
+                <div class="report-trend up">
+                    <i class="fa-solid fa-arrow-up"></i> +23.8%
+                </div>
+            </div>
+            <div class="report-card">
+                <div class="report-icon green">
+                    <i class="fa-solid fa-droplet"></i>
+                </div>
+                <div class="report-info">
+                    <h3 id="totalUnitsReport">0</h3>
+                    <span>Blood Units</span>
+                </div>
+                <div class="report-trend up">
+                    <i class="fa-solid fa-arrow-up"></i> +8.3%
+                </div>
+            </div>
+            <div class="report-card">
+                <div class="report-icon orange">
+                    <i class="fa-solid fa-dollar-sign"></i>
+                </div>
+                <div class="report-info">
+                    <h3 id="totalRevenueReport">$0</h3>
+                    <span>Total Revenue</span>
+                </div>
+                <div class="report-trend up">
+                    <i class="fa-solid fa-arrow-up"></i> +46.6%
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <h3><i class="fa-solid fa-chart-bar"></i> Donations Overview</h3>
+                <canvas id="donationsChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3><i class="fa-solid fa-chart-pie"></i> Blood Type Distribution</h3>
+                <canvas id="bloodTypeChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="data-table-container">
+            <h3><i class="fa-solid fa-table"></i> Detailed Data</h3>
+            <div class="table-wrapper">
+                <table class="data-table" id="reportTable">
+                    <thead id="reportTableHead">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Blood Type</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Donations</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportTableBody">
+                        <tr><td colspan="7" style="text-align:center; padding:40px;">Loading data...<\ /td><\ /tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/reports.js"></script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments - BBMS</title>
+
+    <!-- Select2 CSS for searchable dropdown -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/appointments.css">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4228/4228684.png">
+</head>
+<body>
+
+    <button id="toggleSidebar" class="toggle-btn">
+        <i class="fa fa-bars"></i>
+    </button>
+
+    <div id="overlay"></div>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <img src="https://cdn-icons-png.flaticon.com/512/4228/4228684.png" alt="blood" width="32">
+            </div>
+            <h2>BBMS</h2>
+            <span class="badge-new">v3.0</span>
+        </div>
+        <nav>
+            <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></a>
+            <a href="donors.html"><i class="fa-solid fa-users"></i><span>Donors</span><span class="nav-badge" id="donorsBadge">0</span></a>
+            <a href="requests.html"><i class="fa-solid fa-file-lines"></i><span>Requests</span><span class="nav-badge" id="requestsBadge">0</span></a>
+            <a href="inventory.html"><i class="fa-solid fa-flask-vial"></i><span>Inventory</span></a>
+            <a href="reports.html"><i class="fa-regular fa-file-pdf"></i><span>Reports</span></a>
+            <a href="activity.html"><i class="fa-regular fa-clock"></i><span>Activity Log</span></a>
+            <a href="hospital.html"><i class="fa-solid fa-hospital"></i><span>Hospital</span></a>
+            <a href="appointments.html" class="active"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a>
+            <a href="settings.html"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+            <a href="profile.html"><i class="fa-regular fa-user"></i><span>Profile</span></a>
+            <a href="notifications.html"><i class="fa-regular fa-bell"></i><span>Notifications</span><span class="nav-badge" id="notifBadge">0</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info-side">
+                    <span id="userName">Admin</span>
+                    <small id="userEmail">admin@bbms.com</small>
+                </div>
+            </div>
+            <a href="#" onclick="logout()" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fa-solid fa-calendar-check"></i> Donation Appointments</h1>
+                <p>Schedule and manage blood donation appointments</p>
+            </div>
+            <button class="btn-primary" onclick="openAddAppointmentModal()">
+                <i class="fa-solid fa-plus"></i> New Appointment
+            </button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-row">
+            <div class="stat-card purple">
+                <div class="stat-icon"><i class="fa-solid fa-calendar-week"></i></div>
+                <div class="stat-info">
+                    <h3 id="totalAppointments">0</h3>
+                    <span>Total Appointments</span>
+                </div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+                <div class="stat-info">
+                    <h3 id="pendingAppointments">0</h3>
+                    <span>Pending</span>
+                </div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-icon"><i class="fa-solid fa-check-circle"></i></div>
+                <div class="stat-info">
+                    <h3 id="confirmedAppointments">0</h3>
+                    <span>Confirmed</span>
+                </div>
+            </div>
+            <div class="stat-card pink">
+                <div class="stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
+                <div class="stat-info">
+                    <h3 id="todayAppointments">0</h3>
+                    <span>Today</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <button class="tab-btn active" data-status="all">All</button>
+            <button class="tab-btn" data-status="pending">Pending</button>
+            <button class="tab-btn" data-status="confirmed">Confirmed</button>
+            <button class="tab-btn" data-status="completed">Completed</button>
+            <button class="tab-btn" data-status="cancelled">Cancelled</button>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-bar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Search by donor name..." onkeyup="filterAppointments()">
+                </div>
+                <select id="dateFilter" class="filter-select" onchange="filterAppointments()">
+                    <option value="">All Dates</option>
+                    <option value="today">Today</option>
+                    <option value="tomorrow">Tomorrow</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Calendar View -->
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <button class="calendar-nav" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                <h3 id="currentMonthYear">April 2026</h3>
+                <button class="calendar-nav" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <!-- Appointments List -->
+        <div class="appointments-container">
+            <div class="appointments-header">
+                <h3><i class="fa-solid fa-list"></i> Appointments List</h3>
+                <div class="view-toggle">
+                    <button class="view-btn active" onclick="setView('list')"><i class="fa-solid fa-list"></i> List</button>
+                    <button class="view-btn" onclick="setView('calendar')"><i class="fa-solid fa-calendar-alt"></i> Calendar</button>
+                </div>
+            </div>
+            <div class="appointments-list" id="appointmentsList">
+                <div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i> Loading appointments...</div>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+
+    <!-- Add Appointment Modal -->
+    <div id="addAppointmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-calendar-plus"></i> Schedule Appointment</h3>
+                <button class="close-modal" onclick="closeAddAppointmentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>🔍 Search & Select Donor</label>
+                    <select id="appointmentDonorId" class="modal-input donor-search" style="width: 100%;">
+                        <option value="">Loading donors...</option>
+                    </select>
+                    <small style="color: #a0a0c0; display: block; margin-top: 5px;">
+                        <i class="fa-solid fa-info-circle"></i> Type donor name, blood type, or phone to search
+                    </small>
+                </div>
+                <div class="form-group">
+                    <label>Blood Type (Auto-filled from donor)</label>
+                    <input type="text" id="appointmentBloodType" class="modal-input" readonly style="background: rgba(168,85,247,0.15); cursor: default;">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="appointmentDate" class="modal-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <select id="appointmentTime" class="modal-input">
+                            <option value="09:00">09:00 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="13:00">01:00 PM</option>
+                            <option value="14:00">02:00 PM</option>
+                            <option value="15:00">03:00 PM</option>
+                            <option value="16:00">04:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="appointmentNotes" rows="2" class="modal-input" placeholder="Optional notes"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeAddAppointmentModal()">Cancel</button>
+                <button class="btn-save" onclick="createAppointment()">Schedule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Detail Modal -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content detail-modal">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-calendar-check"></i> Appointment Details</h3>
+                <button class="close-modal" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="detailBody"></div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeDetailModal()">Close</button>
+                <button class="btn-primary" id="confirmActionBtn" onclick="confirmAppointment()" style="display:none;">Confirm</button>
+                <button class="btn-save" id="completeActionBtn" onclick="completeAppointment()" style="display:none;">Mark Complete</button>
+                <button class="btn-danger" id="cancelActionBtn" onclick="cancelAppointment()" style="display:none;">Cancel</button>
+                <button class="btn-danger" id="deleteActionBtn" onclick="deleteAppointmentAction()" style="display:none;">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery and Select2 -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script src="js/sidebar.js"></script>
+    <script src="js/appointments.js"></script>
+    <script>
+        if (typeof initSidebar === 'function') {
+            initSidebar();
+        }
+    </script>
+</body>
+</html>

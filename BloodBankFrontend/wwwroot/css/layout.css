@@ -1,0 +1,36 @@
+﻿body {
+    margin: 0;
+    font-family: 'Segoe UI';
+    display: flex;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    background: #111827;
+    color: white;
+    padding: 20px;
+}
+
+    .sidebar a {
+        display: block;
+        padding: 12px;
+        color: #ccc;
+        text-decoration: none;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+
+        .sidebar a.active,
+        .sidebar a:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+/* Content */
+.content {
+    flex: 1;
+    background: #f3f4f6;
+    padding: 30px;
+}

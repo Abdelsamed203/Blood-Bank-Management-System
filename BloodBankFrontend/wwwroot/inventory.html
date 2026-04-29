@@ -1,0 +1,157 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory - BBMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/inventory.css">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4228/4228684.png">
+</head>
+<body>
+
+    <!-- Toggle Button - يجب أن يكون داخل body -->
+    <button id="toggleSidebar" class="toggle-btn">
+        <i class="fa fa-bars"></i>
+    </button>
+
+    <div id="overlay"></div>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <img src="https://cdn-icons-png.flaticon.com/512/4228/4228684.png" alt="blood" width="32">
+            </div>
+            <h2>BBMS</h2>
+            <span class="badge-new">v3.0</span>
+        </div>
+        <nav>
+            <a href="dashboard.html">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="donors.html">
+                <i class="fa-solid fa-users"></i>
+                <span>Donors</span>
+                <span class="nav-badge" id="donorsBadge">0</span>
+            </a>
+            <a href="requests.html">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Requests</span>
+                <span class="nav-badge" id="requestsBadge">0</span>
+            </a>
+            <a href="inventory.html" class="active">
+                <i class="fa-solid fa-flask-vial"></i>
+                <span>Inventory</span>
+            </a>
+            <a href="reports.html">
+                <i class="fa-regular fa-file-pdf"></i>
+                <span>Reports</span>
+            </a>
+            <a href="activity.html">
+                <i class="fa-regular fa-clock"></i>
+                <span>Activity Log</span>
+            </a>
+            <a href="hospital.html">
+                <i class="fa-solid fa-hospital"></i>
+                <span>Hospital</span>
+            </a>
+            <a href="appointments.html">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Appointments</span>
+            </a>
+            <a href="settings.html">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+            <a href="profile.html">
+                <i class="fa-regular fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="notifications.html">
+                <i class="fa-regular fa-bell"></i>
+                <span>Notifications</span>
+                <span class="nav-badge" id="notifBadge">0</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info-side">
+                    <span id="userName">Admin</span>
+                    <small id="userEmail">admin@bbms.com</small>
+                </div>
+            </div>
+            <a href="#" onclick="logout()" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="page-header">
+            <div>
+                <h1>Blood Inventory</h1>
+                <p>Manage blood stock and quantities</p>
+            </div>
+            <button class="btn-primary" onclick="openAddBloodModal()">
+                <i class="fa-solid fa-plus"></i> Add Blood Type
+            </button>
+        </div>
+
+        <div class="inventory-stats">
+            <div class="stat-card purple">
+                <div class="stat-info"><h3 id="totalUnits">0</h3><span>Total Units</span></div>
+                <div class="stat-icon"><i class="fa-solid fa-droplet"></i></div>
+            </div>
+            <div class="stat-card pink">
+                <div class="stat-info"><h3 id="bloodTypesCount">0</h3><span>Blood Types</span></div>
+                <div class="stat-icon"><i class="fa-solid fa-list"></i></div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-info"><h3 id="lowStockCount">0</h3><span>Low Stock (&lt; 10)</span></div>
+                <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-info"><h3 id="lastUpdated">-</h3><span>Last Updated</span></div>
+                <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+            </div>
+        </div>
+
+        <div class="blood-grid" id="bloodGrid">
+            <div class="loading-state"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading inventory data...</p></div>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content small">
+            <div class="modal-header"><h3><i class="fa-solid fa-pen"></i> Update Quantity</h3><button class="close-modal" onclick="closeEditModal()">&times;</button></div>
+            <div class="modal-body"><p>Blood Type: <strong id="editBloodType"></strong></p><input type="number" id="editQuantity" class="modal-input" placeholder="Enter new quantity"></div>
+            <div class="modal-footer"><button class="btn-cancel" onclick="closeEditModal()">Cancel</button><button class="btn-save" onclick="updateQuantity()">Save</button></div>
+        </div>
+    </div>
+
+    <div id="addModal" class="modal">
+        <div class="modal-content small">
+            <div class="modal-header"><h3><i class="fa-solid fa-plus"></i> Add Blood Type</h3><button class="close-modal" onclick="closeAddModal()">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label>Blood Type</label><select id="newBloodType" class="modal-input"><option value="">Select Blood Type</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="O+">O+</option><option value="O-">O-</option><option value="AB+">AB+</option><option value="AB-">AB-</option></select></div>
+                <div class="form-group"><label>Quantity</label><input type="number" id="newQuantity" class="modal-input" placeholder="Enter quantity"></div>
+            </div>
+            <div class="modal-footer"><button class="btn-cancel" onclick="closeAddModal()">Cancel</button><button class="btn-save" onclick="addBloodType()">Add</button></div>
+        </div>
+    </div>
+
+    <!-- JavaScript files -->
+    <script src="js/sidebar.js"></script>
+    <script src="js/inventory.js"></script>
+    <script>
+        // تهيئة الشريط الجانبي عند تحميل الصفحة
+        if (typeof initSidebar === 'function') {
+            initSidebar();
+        }
+    </script>
+</body>
+</html>

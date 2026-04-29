@@ -1,0 +1,30 @@
+﻿.btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+/* Primary */
+.btn-primary {
+    background: #dc3545;
+    color: white;
+}
+
+    .btn-primary:hover {
+        background: #b02a37;
+    }
+
+/* Secondary */
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+/* Danger */
+.btn-danger {
+    background: #ef4444;
+    color: white;
+}
