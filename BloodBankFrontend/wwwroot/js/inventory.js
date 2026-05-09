@@ -12,10 +12,6 @@ let badgeRefreshInterval = null;
 let lowStockAlertInterval = null;
 let lastAlertTime = null;
 
-// ========================================
-// ROLE PERMISSIONS FUNCTIONS
-// ========================================
-
 function getUserRole() {
     const user = localStorage.getItem('user');
     if (user) {
@@ -53,9 +49,6 @@ function isStaff() {
     return hasRole(['Admin', 'Staff']);
 }
 
-// ========================================
-// APPLY PERMISSIONS
-// ========================================
 
 function applyInventoryPermissions() {
     const userRole = getUserRole();

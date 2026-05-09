@@ -1,6 +1,5 @@
 ﻿/* ========================================
-   DONORS PAGE STYLES - COMPLETE
-   WITH STICKY TABLE HEADER
+   DONORS PAGE STYLES - COMPLETE FIXED VERSION
    ======================================== */
 
 * {
@@ -20,58 +19,17 @@
     --orange: #f59e0b;
     --green: #22c55e;
     --border-color: rgba(168, 85, 247, 0.2);
-    --sidebar-width: 260px;
 }
 
 body {
-    background: linear-gradient(135deg, #0a0418 0%, #1a0a40 30%, #0f0625 70%, #0a0418 100%);
+    background: linear-gradient(135deg, #0a0418 0%, #1a0a40 50%, #0f0625 100%);
     font-family: 'Inter', sans-serif;
     color: var(--text-primary);
     min-height: 100vh;
-    background-attachment: fixed;
-    position: relative;
-}
-
-    body::before {
-        content: '';
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: url('https://images.unsplash.com/photo-1615461066841-6116e61058f4?w=1920&q=80');
-        background-size: cover;
-        background-position: center;
-        opacity: 0.05;
-        z-index: -2;
-        pointer-events: none;
-    }
-
-    body::after {
-        content: '';
-        position: fixed;
-        top: -20%;
-        right: -10%;
-        width: 600px;
-        height: 600px;
-        background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%);
-        border-radius: 50%;
-        z-index: -1;
-        animation: float 20s infinite ease-in-out;
-    }
-
-@keyframes float {
-    0%, 100% {
-        transform: translate(0, 0) scale(1);
-    }
-
-    50% {
-        transform: translate(20px, 20px) scale(1.05);
-    }
 }
 
 /* ========================================
-   SIDEBAR - SCROLLABLE
+   SIDEBAR
    ======================================== */
 .sidebar {
     width: 260px;
@@ -88,9 +46,8 @@ body {
     flex-direction: column;
     z-index: 100;
     box-shadow: -5px 0 30px rgba(0, 0, 0, 0.3);
-    transition: transform 0.4s ease, opacity 0.3s ease;
+    transition: transform 0.4s ease;
     overflow-y: auto;
-    overflow-x: hidden;
 }
 
     .sidebar::-webkit-scrollbar {
@@ -107,6 +64,10 @@ body {
         border-radius: 10px;
     }
 
+    .sidebar.closed {
+        transform: translateX(100%);
+    }
+
 .sidebar-brand {
     display: flex;
     align-items: center;
@@ -114,21 +75,16 @@ body {
     margin-bottom: 30px;
     padding-bottom: 20px;
     border-bottom: 1px solid var(--border-color);
-    flex-shrink: 0;
 }
 
-.brand-icon img {
-    filter: drop-shadow(0 0 10px rgba(168,85,247,0.5));
-}
-
-.sidebar-brand h2 {
-    font-size: 22px;
-    font-weight: 800;
-    background: linear-gradient(135deg, #fff, var(--purple));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
+    .sidebar-brand h2 {
+        font-size: 22px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #fff, var(--purple));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
 
 .badge-new {
     background: linear-gradient(135deg, var(--purple), #3b82f6);
@@ -142,7 +98,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    flex-shrink: 0;
+    flex: 1;
 }
 
     .sidebar nav a {
@@ -164,13 +120,9 @@ body {
 
         .sidebar nav a:hover,
         .sidebar nav a.active {
-            background: linear-gradient(90deg, rgba(168,85,247,0.25), transparent);
+            background: rgba(168, 85, 247, 0.15);
             color: var(--purple);
             transform: translateX(-5px);
-        }
-
-        .sidebar nav a.active {
-            border-right: 3px solid var(--purple);
         }
 
 .nav-badge {
@@ -179,41 +131,13 @@ body {
     font-size: 10px;
     padding: 2px 6px;
     border-radius: 20px;
-    margin-right: auto;
+    margin-left: auto;
 }
 
-/* Footer Links (Settings, Help, About) */
-.sidebar-footer-links {
-    margin-top: 20px;
-    padding-top: 15px;
-    border-top: 1px solid var(--border-color);
-    flex-shrink: 0;
-}
-
-    .sidebar-footer-links a {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 10px 16px;
-        border-radius: 12px;
-        color: #a0a0c0;
-        text-decoration: none;
-        transition: all 0.3s;
-        font-size: 13px;
-    }
-
-        .sidebar-footer-links a:hover {
-            background: rgba(168, 85, 247, 0.1);
-            color: var(--purple);
-            transform: translateX(-5px);
-        }
-
-/* User Profile & Logout */
 .sidebar-bottom {
-    margin-top: 0;
+    margin-top: auto;
     padding-top: 20px;
     border-top: 1px solid var(--border-color);
-    flex-shrink: 0;
 }
 
 .user-profile {
@@ -221,15 +145,7 @@ body {
     align-items: center;
     gap: 12px;
     margin-bottom: 15px;
-    padding: 8px;
-    border-radius: 20px;
-    transition: all 0.3s;
 }
-
-    .user-profile:hover {
-        background: rgba(168, 85, 247, 0.1);
-        transform: translateX(-5px);
-    }
 
     .user-profile .avatar {
         width: 45px;
@@ -241,9 +157,7 @@ body {
         justify-content: center;
         font-weight: 700;
         font-size: 18px;
-        box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
-        background-size: cover;
-        background-position: center;
+        color: white;
     }
 
 .user-info-side {
@@ -254,24 +168,13 @@ body {
         font-weight: 600;
         font-size: 14px;
         display: block;
+        color: white;
     }
 
     .user-info-side small {
         font-size: 11px;
         color: #a0a0c0;
-        display: block;
     }
-
-.role-badge-sidebar {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: 600;
-    margin-top: 5px;
-}
 
 .logout-btn {
     display: flex;
@@ -282,7 +185,6 @@ body {
     color: #ff6b9d;
     text-decoration: none;
     transition: all 0.3s;
-    width: 100%;
     background: rgba(255, 45, 111, 0.1);
     border: 1px solid rgba(255, 45, 111, 0.3);
     cursor: pointer;
@@ -290,7 +192,45 @@ body {
 
     .logout-btn:hover {
         background: rgba(255, 107, 157, 0.2);
-        transform: translateX(-5px);
+    }
+
+/* ========================================
+   TOGGLE BUTTON
+   ======================================== */
+.toggle-btn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 2000;
+    background: linear-gradient(135deg, #7c3aed, #3b82f6);
+    border: none;
+    color: white;
+    padding: 12px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    transition: 0.3s;
+    display: none;
+}
+
+/* ========================================
+   OVERLAY
+   ======================================== */
+#overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.3s;
+    z-index: 1500;
+}
+
+    #overlay.active {
+        opacity: 1;
+        visibility: visible;
     }
 
 /* ========================================
@@ -300,7 +240,7 @@ body {
     margin-right: 260px;
     padding: 30px 40px;
     min-height: 100vh;
-    transition: all 0.4s ease;
+    transition: margin-right 0.4s ease;
 }
 
 /* ========================================
@@ -360,7 +300,6 @@ body {
 }
 
 .stat-card {
-    position: relative;
     background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
     backdrop-filter: blur(10px);
     border-radius: 20px;
@@ -368,36 +307,20 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border: none;
+    border: 1px solid var(--border-color);
     transition: all 0.3s;
 }
 
-    .stat-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        border-radius: 20px;
-        padding: 1px;
-        background: linear-gradient(135deg, var(--purple), #3b82f6);
-        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        -webkit-mask-composite: xor;
-        mask-composite: exclude;
-        pointer-events: none;
-        opacity: 0.5;
-    }
-
     .stat-card:hover {
         transform: translateY(-3px);
+        border-color: var(--purple);
     }
 
 .stat-info h3 {
     font-size: 28px;
     font-weight: 700;
     margin-bottom: 5px;
-    text-shadow: 0 0 10px rgba(168,85,247,0.3);
+    color: white;
 }
 
 .stat-info span {
@@ -450,7 +373,7 @@ body {
 
     .search-box i {
         color: #a0a0c0;
-        margin-left: 10px;
+        margin-right: 10px;
     }
 
     .search-box input {
@@ -460,7 +383,12 @@ body {
         color: white;
         width: 100%;
         outline: none;
+        font-size: 14px;
     }
+
+        .search-box input::placeholder {
+            color: #a0a0c0;
+        }
 
 .filter-select {
     flex: 1;
@@ -472,27 +400,15 @@ body {
     cursor: pointer;
     outline: none;
     font-family: 'Inter', sans-serif;
-    font-weight: 500;
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a855f7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
-    background-repeat: no-repeat;
-    background-position: left 16px center;
-    padding-left: 40px;
 }
 
     .filter-select option {
         background: #1a0a40;
-        color: #ffffff;
-        padding: 10px;
+        color: white;
     }
 
-        .filter-select option:hover {
-            background: #a855f7;
-        }
-
 /* ========================================
-   TABLE STYLES - WITH STICKY HEADER
+   TABLE CONTAINER - IMPORTANT
    ======================================== */
 .table-container {
     background: rgba(255, 255, 255, 0.03);
@@ -501,104 +417,53 @@ body {
     border: 1px solid var(--border-color);
     overflow-x: auto;
     margin-bottom: 25px;
-    position: relative;
-    max-height: 550px;
-    overflow-y: auto;
 }
 
 .donors-table {
     width: 100%;
     border-collapse: collapse;
-    border-radius: 16px;
-    overflow: hidden;
-    min-width: 800px;
+    min-width: 900px;
 }
 
-    /* STICKY HEADER - ثابت عند السكرول */
-    .donors-table thead tr th {
-        position: sticky;
-        top: 0;
-        background: linear-gradient(135deg, #1a0a40, #120c2c);
+    /* Table Header */
+    .donors-table thead tr {
+        background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(59, 130, 246, 0.1));
+        border-bottom: 2px solid var(--purple);
+    }
+
+    .donors-table th {
         padding: 16px 18px;
-        text-align: right;
-        font-weight: 600;
+        text-align: left;
+        font-weight: 700;
         font-size: 13px;
         color: var(--purple);
         letter-spacing: 0.5px;
-        border-bottom: 2px solid var(--purple);
-        z-index: 10;
-        backdrop-filter: blur(12px);
         white-space: nowrap;
     }
 
-        /* إضافة ظل تحت الـ header */
-        .donors-table thead tr th::after {
-            content: '';
-            position: absolute;
-            bottom: -2px;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, var(--purple), #3b82f6);
-        }
-
-    /* خلايا الجدول */
+    /* Table Body */
     .donors-table td {
         padding: 16px 18px;
-        text-align: right;
+        text-align: left;
         border-bottom: 1px solid var(--border-color);
         vertical-align: middle;
-        white-space: nowrap;
+        color: #e0e0e0;
+        font-size: 14px;
     }
 
-    /* صفوف متناوبة */
-    .donors-table tbody tr:nth-child(even) {
-        background: rgba(255, 255, 255, 0.02);
-    }
-
-    .donors-table tbody tr:nth-child(odd) {
-        background: rgba(255, 255, 255, 0.01);
-    }
-
-    /* تأثير المرور على الصف */
+    /* Row Hover */
     .donors-table tbody tr:hover {
         background: rgba(168, 85, 247, 0.08);
         transition: all 0.3s ease;
     }
 
-    /* ترتيب الأعمدة */
-    .donors-table th:nth-child(1),
-    .donors-table td:nth-child(1) {
-        text-align: right;
-    }
-
-    .donors-table th:nth-child(2),
-    .donors-table td:nth-child(2) {
-        text-align: right;
-    }
-
-    .donors-table th:nth-child(3),
-    .donors-table td:nth-child(3) {
-        text-align: right;
-    }
-
-    .donors-table th:nth-child(4),
-    .donors-table td:nth-child(4) {
-        text-align: center;
-    }
-
-    .donors-table th:nth-child(5),
-    .donors-table td:nth-child(5) {
-        text-align: center;
-    }
-
-    .donors-table th:nth-child(6),
-    .donors-table td:nth-child(6) {
-        text-align: center;
+    /* Alternating Rows */
+    .donors-table tbody tr:nth-child(even) {
+        background: rgba(255, 255, 255, 0.02);
     }
 
 /* ========================================
-   DONOR CELL
+   DONOR CELL (Avatar + Name + Email)
    ======================================== */
 .donor-cell {
     display: flex;
@@ -616,10 +481,8 @@ body {
     justify-content: center;
     font-weight: 700;
     font-size: 16px;
-    box-shadow: 0 0 15px rgba(168,85,247,0.3);
+    color: white;
     flex-shrink: 0;
-    background-size: cover;
-    background-position: center;
 }
 
 .donor-info {
@@ -630,7 +493,7 @@ body {
     .donor-info .donor-name {
         font-weight: 600;
         font-size: 14px;
-        margin-bottom: 3px;
+        margin-bottom: 4px;
         color: white;
     }
 
@@ -646,34 +509,34 @@ body {
     display: inline-block;
     padding: 6px 14px;
     border-radius: 30px;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 13px;
     text-align: center;
-    min-width: 65px;
+    min-width: 70px;
 }
 
 .blood-Aplus, .blood-Aminus {
-    background: rgba(168, 85, 247, 0.2);
+    background: rgba(168, 85, 247, 0.25);
     color: #a855f7;
-    box-shadow: 0 0 10px rgba(168,85,247,0.2);
+    border: 1px solid rgba(168, 85, 247, 0.3);
 }
 
 .blood-Bplus, .blood-Bminus {
-    background: rgba(6, 182, 212, 0.2);
+    background: rgba(6, 182, 212, 0.25);
     color: #06b6d4;
-    box-shadow: 0 0 10px rgba(6,182,212,0.2);
+    border: 1px solid rgba(6, 182, 212, 0.3);
 }
 
 .blood-Oplus, .blood-Ominus {
-    background: rgba(34, 197, 94, 0.2);
+    background: rgba(34, 197, 94, 0.25);
     color: #22c55e;
-    box-shadow: 0 0 10px rgba(34,197,94,0.2);
+    border: 1px solid rgba(34, 197, 94, 0.3);
 }
 
 .blood-ABplus, .blood-ABminus {
-    background: rgba(245, 158, 11, 0.2);
+    background: rgba(245, 158, 11, 0.25);
     color: #f59e0b;
-    box-shadow: 0 0 10px rgba(245,158,11,0.2);
+    border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
 /* ========================================
@@ -684,7 +547,7 @@ body {
     padding: 5px 12px;
     border-radius: 30px;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .status-active {
@@ -693,8 +556,8 @@ body {
 }
 
 .status-inactive {
-    background: rgba(255, 45, 111, 0.2);
-    color: #ff2d6f;
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
 }
 
 /* ========================================
@@ -703,13 +566,12 @@ body {
 .action-buttons {
     display: flex;
     gap: 8px;
-    justify-content: center;
 }
 
 .action-btn {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
+    border-radius: 8px;
     border: none;
     cursor: pointer;
     transition: all 0.2s;
@@ -720,7 +582,7 @@ body {
 }
 
     .action-btn.edit {
-        background: rgba(59, 130, 246, 0.2);
+        background: rgba(59, 130, 246, 0.25);
         color: #3b82f6;
     }
 
@@ -731,23 +593,12 @@ body {
         }
 
     .action-btn.delete {
-        background: rgba(255, 45, 111, 0.2);
-        color: #ff2d6f;
+        background: rgba(239, 68, 68, 0.25);
+        color: #ef4444;
     }
 
         .action-btn.delete:hover {
-            background: #ff2d6f;
-            color: white;
-            transform: scale(1.05);
-        }
-
-    .action-btn.view {
-        background: rgba(168, 85, 247, 0.2);
-        color: #a855f7;
-    }
-
-        .action-btn.view:hover {
-            background: #a855f7;
+            background: #ef4444;
             color: white;
             transform: scale(1.05);
         }
@@ -764,7 +615,7 @@ body {
 }
 
     .pagination button {
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.08);
         border: 1px solid var(--border-color);
         padding: 8px 14px;
         border-radius: 10px;
@@ -772,13 +623,11 @@ body {
         cursor: pointer;
         transition: all 0.2s;
         font-size: 14px;
-        font-weight: 500;
     }
 
         .pagination button:hover {
             background: var(--purple);
             border-color: var(--purple);
-            transform: translateY(-2px);
         }
 
         .pagination button.active {
@@ -813,9 +662,8 @@ body {
     border-radius: 24px;
     width: 500px;
     max-width: 90%;
-    border: 1px solid rgba(168, 85, 247, 0.3);
+    border: 1px solid var(--border-color);
     animation: modalIn 0.3s ease;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
 }
 
 @keyframes modalIn {
@@ -873,7 +721,7 @@ body {
     .form-group select {
         width: 100%;
         padding: 12px 16px;
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.08);
         border: 1px solid var(--border-color);
         border-radius: 12px;
         color: white;
@@ -884,7 +732,7 @@ body {
         .form-group input:focus,
         .form-group select:focus {
             border-color: var(--purple);
-            box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
         }
 
 .form-row {
@@ -921,21 +769,10 @@ body {
     font-weight: 600;
 }
 
-/* ========================================
-   LOADING & EMPTY STATES
-   ======================================== */
-.loading-row td,
-.empty-row td {
-    text-align: center;
-    padding: 60px !important;
-    color: #a0a0c0;
-}
-
-.loading-row i {
-    color: var(--purple);
-    font-size: 32px;
-    margin-bottom: 10px;
-}
+    .btn-save:hover,
+    .btn-cancel:hover {
+        transform: translateY(-2px);
+    }
 
 /* ========================================
    TOAST
@@ -951,7 +788,7 @@ body {
     color: white;
     font-size: 14px;
     z-index: 2000;
-    border: 1px solid rgba(168, 85, 247, 0.4);
+    border: 1px solid var(--border-color);
     animation: slideIn 0.3s ease;
 }
 
@@ -968,52 +805,31 @@ body {
 }
 
 /* ========================================
-   TOGGLE BUTTON & SIDEBAR STATES
+   LOADING & EMPTY STATES
    ======================================== */
-.toggle-btn {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    z-index: 2000;
-    background: linear-gradient(135deg, #7c3aed, #3b82f6);
-    border: none;
-    color: white;
-    padding: 12px 14px;
-    border-radius: 12px;
-    cursor: pointer;
-    font-size: 18px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
-    transition: 0.3s;
+.loading-row td,
+.empty-row td {
+    text-align: center;
+    padding: 60px !important;
+    color: #a0a0c0;
 }
 
-    .toggle-btn:hover {
-        transform: scale(1.1);
+.loading-row i {
+    font-size: 40px;
+    color: var(--purple);
+    margin-bottom: 10px;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
     }
 
-.sidebar.closed {
-    transform: translateX(100%);
-    opacity: 0;
-}
-
-#overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.5);
-    backdrop-filter: blur(4px);
-    opacity: 0;
-    visibility: hidden;
-    transition: 0.3s;
-    z-index: 1500;
-}
-
-    #overlay.active {
-        opacity: 1;
-        visibility: visible;
+    to {
+        transform: rotate(360deg);
     }
-
-.sidebar.closed ~ .content {
-    margin-right: 0;
-    width: 100%;
 }
 
 /* ========================================
@@ -1021,6 +837,7 @@ body {
    ======================================== */
 ::-webkit-scrollbar {
     width: 8px;
+    height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -1034,45 +851,7 @@ body {
 }
 
 /* ========================================
-   SELECT DROPDOWN FIX
-   ======================================== */
-#donorBloodType,
-.modal-body select,
-.form-group select {
-    background-color: #1a0a40 !important;
-    color: #ffffff !important;
-    border-color: #a855f7 !important;
-    appearance: none;
-    -webkit-appearance: none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a855f7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
-    background-repeat: no-repeat;
-    background-position: left 16px center;
-    padding-left: 40px;
-}
-
-    #donorBloodType option,
-    .modal-body select option,
-    .form-group select option {
-        background-color: #1a0a40 !important;
-        color: #ffffff !important;
-    }
-
-        #donorBloodType option:checked,
-        .modal-body select option:checked,
-        .form-group select option:checked {
-            background-color: #a855f7 !important;
-            color: #ffffff !important;
-        }
-
-    #donorBloodType:focus,
-    .modal-body select:focus,
-    .form-group select:focus {
-        border-color: #a855f7 !important;
-        box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.2);
-    }
-
-/* ========================================
-   RESPONSIVE DESIGN
+   RESPONSIVE
    ======================================== */
 @media (max-width: 1200px) {
     .stats-row {
@@ -1081,36 +860,22 @@ body {
 }
 
 @media (max-width: 992px) {
+    .toggle-btn {
+        display: block;
+    }
+
     .sidebar {
-        width: 80px;
-        padding: 20px 12px;
+        transform: translateX(100%);
     }
 
-        .sidebar-brand h2,
-        .sidebar nav a span,
-        .logout-btn span,
-        .user-info-side span,
-        .user-info-side small,
-        .sidebar-footer-links a span {
-            display: none;
-        }
-
-    .sidebar-footer-links a {
-        justify-content: center;
-        padding: 12px;
-    }
-
-        .sidebar-footer-links a i {
-            margin: 0;
+        .sidebar.closed {
+            transform: translateX(0);
         }
 
     .content {
-        margin-right: 80px;
+        margin-right: 0;
         padding: 20px;
-    }
-
-    .stats-row {
-        grid-template-columns: repeat(2, 1fr);
+        padding-top: 80px;
     }
 }
 
@@ -1133,22 +898,13 @@ body {
     }
 
     .content {
-        margin-right: 0;
         padding: 15px;
+        padding-top: 80px;
     }
-
-    .sidebar {
-        transform: translateX(100%);
-        width: 260px;
-    }
-
-        .sidebar.open {
-            transform: translateX(0);
-        }
 
     .donors-table th,
     .donors-table td {
-        padding: 12px 10px;
+        padding: 12px 12px;
         font-size: 12px;
     }
 
@@ -1162,14 +918,10 @@ body {
         font-size: 12px;
     }
 
-    .donor-info .donor-email {
-        font-size: 10px;
-    }
-
     .blood-badge {
-        padding: 4px 8px;
+        padding: 4px 10px;
         font-size: 11px;
-        min-width: 50px;
+        min-width: 55px;
     }
 
     .action-btn {
@@ -1178,3 +930,24 @@ body {
         font-size: 12px;
     }
 }
+/* Fix for blood type select dropdown */
+/*#donorBloodType {
+    background: #1e1a3a !important;
+    border: 2px solid #a855f7 !important;
+    border-radius: 12px !important;
+    padding: 12px 16px !important;
+    color: white !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+}
+
+    #donorBloodType option {
+        background: #0d0620 !important;
+        color: white !important;
+        padding: 10px !important;
+    }
+
+        #donorBloodType option:hover {
+            background: #a855f7 !important;
+            color: white !important;
+        }*/
