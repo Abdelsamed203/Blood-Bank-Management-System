@@ -26,11 +26,11 @@
             <span class="badge-new">v3.0</span>
         </div>
         <nav>
-            <a href="dashboard.html">
+            <a href="dashboard.html" class="active">
                 <i class="fa-solid fa-chart-line"></i>
                 <span>Dashboard</span>
             </a>
-            <a href="donors.html" class="active">
+            <a href="donors.html">
                 <i class="fa-solid fa-users"></i>
                 <span>Donors</span>
                 <span class="nav-badge" id="donorsBadge">0</span>
@@ -73,6 +73,16 @@
                 <span>Notifications</span>
                 <span class="nav-badge" id="notifBadge">0</span>
             </a>
+            <a href="blood-bags.html" class="active">
+                <i class="fa-solid fa-arrow-right-to-bracket">
+                </i><span>Blood Bags</span>
+            </a>
+            <a href="qr-checkin.html">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                <span>QR Check-in</span>
+            </a>
+
+
         </nav>
         <div class="sidebar-footer">
             <div class="user-profile">
@@ -181,11 +191,9 @@
             </table>
         </div>
 
-        <!-- Pagination -->
         <div class="pagination" id="pagination"></div>
     </div>
 
-    <!-- Add Donor Modal -->
     <div id="donorModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -233,7 +241,6 @@
         </div>
     </div>
 
-    <!-- Overlay -->
     <div id="overlay"></div>
 
     <script src="js/sidebar.js"></script>

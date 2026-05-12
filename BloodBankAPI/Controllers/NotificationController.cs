@@ -118,5 +118,41 @@ namespace BloodBankAPI.Controllers
 
             return Ok(new { success = true });
         }
+        [HttpPost]
+        public async Task<IActionResult> CreateNotification([FromBody] CreateNotificationDto dto)
+        {
+            try
+            {
+                var userId = GetCurrentUserId();
+
+                var notification = new UserNotification
+                {
+                    UserId = userId,
+                    Title = dto.Title,
+                    Message = dto.Message,
+                    Type = dto.Type,
+                    Link = dto.Link,
+                    CreatedAt = DateTime.UtcNow,
+                    IsRead = false
+                };
+
+                _context.UserNotifications.Add(notification);
+                await _context.SaveChangesAsync();
+
+                return Ok(new { success = true, id = notification.Id });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, message = ex.Message });
+            }
+        }
+
+        public class CreateNotificationDto
+        {
+            public string Title { get; set; } = string.Empty;
+            public string Message { get; set; } = string.Empty;
+            public string Type { get; set; } = "info";
+            public string? Link { get; set; }
+        }
     }
 }

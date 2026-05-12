@@ -115,6 +115,60 @@ namespace BloodBankAPI.Migrations
                     b.ToTable("Appointments");
                 });
 
+            modelBuilder.Entity("BloodBankAPI.Models.BloodBag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BagNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("BloodType")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<DateTime>("DonationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DonorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ExpiryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UsedForRequestId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DonorId");
+
+                    b.HasIndex("UsedForRequestId");
+
+                    b.ToTable("BloodBags");
+                });
+
             modelBuilder.Entity("BloodBankAPI.Models.BloodRequest", b =>
                 {
                     b.Property<int>("Id")
@@ -226,6 +280,44 @@ namespace BloodBankAPI.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Donors");
+                });
+
+            modelBuilder.Entity("BloodBankAPI.Models.DonorCheckIn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BloodBagId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CheckInMethod")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CheckInTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CheckedInBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("DonorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BloodBagId");
+
+                    b.HasIndex("DonorId");
+
+                    b.ToTable("DonorCheckIns");
                 });
 
             modelBuilder.Entity("BloodBankAPI.Models.DonorResponse", b =>
@@ -635,6 +727,42 @@ namespace BloodBankAPI.Migrations
                         .HasForeignKey("DonorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Donor");
+                });
+
+            modelBuilder.Entity("BloodBankAPI.Models.BloodBag", b =>
+                {
+                    b.HasOne("BloodBankAPI.Models.Donor", "Donor")
+                        .WithMany()
+                        .HasForeignKey("DonorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BloodBankAPI.Models.BloodRequest", "UsedForRequest")
+                        .WithMany()
+                        .HasForeignKey("UsedForRequestId");
+
+                    b.Navigation("Donor");
+
+                    b.Navigation("UsedForRequest");
+                });
+
+            modelBuilder.Entity("BloodBankAPI.Models.DonorCheckIn", b =>
+                {
+                    b.HasOne("BloodBankAPI.Models.BloodBag", "BloodBag")
+                        .WithMany()
+                        .HasForeignKey("BloodBagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BloodBankAPI.Models.Donor", "Donor")
+                        .WithMany()
+                        .HasForeignKey("DonorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BloodBag");
 
                     b.Navigation("Donor");
                 });

@@ -1,0 +1,273 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Bags - BBMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/qr-style.css">
+</head>
+<body>
+
+    <button id="toggleSidebar" class="toggle-btn">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <h2>BBMS</h2>
+            <span class="badge-new">v3.0</span>
+        </div>
+        <nav>
+            <a href="dashboard.html"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></a>
+            <a href="donors.html"><i class="fa-solid fa-users"></i><span>Donors</span></a>
+            <a href="requests.html"><i class="fa-solid fa-file-lines"></i><span>Requests</span></a>
+            <a href="inventory.html"><i class="fa-solid fa-flask-vial"></i><span>Inventory</span></a>
+            <a href="blood-bags.html" class="active"><i class="fa-solid fa-qrcode"></i><span>Blood Bags</span></a>
+            <a href="qr-checkin.html"><i class="fa-solid fa-arrow-right-to-bracket"></i><span>QR Check-in</span></a>
+            <a href="reports.html"><i class="fa-regular fa-file-pdf"></i><span>Reports</span></a>
+            <a href="settings.html"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">A</div>
+                <div class="user-info-side">
+                    <span id="userName">Admin</span>
+                    <small id="userEmail">admin@bbms.com</small>
+                </div>
+            </div>
+            <a href="#" onclick="logout()" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="page-header">
+            <div>
+                <h1>Blood Bags</h1>
+                <p>Track blood bags with QR codes</p>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <select id="bloodTypeFilter" class="filter-select" onchange="loadBags()">
+                    <option value="">All Blood Types</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                </select>
+                <button class="btn-primary" onclick="generateQRForDonor()">
+                    <i class="fa-solid fa-qrcode"></i> Generate QR
+                </button>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card"><div class="stat-info"><h3 id="totalBags">0</h3><span>Total Bags</span></div><div class="stat-icon"><i class="fa-solid fa-box"></i></div></div>
+            <div class="stat-card"><div class="stat-info"><h3 id="availableBags">0</h3><span>Available</span></div><div class="stat-icon"><i class="fa-solid fa-check-circle" style="color:#22c55e"></i></div></div>
+            <div class="stat-card"><div class="stat-info"><h3 id="usedBags">0</h3><span>Used</span></div><div class="stat-icon"><i class="fa-solid fa-syringe" style="color:#3b82f6"></i></div></div>
+            <div class="stat-card"><div class="stat-info"><h3 id="expiringBags">0</h3><span>Expiring (7 days)</span></div><div class="stat-icon"><i class="fa-solid fa-clock" style="color:#f59e0b"></i></div></div>
+        </div>
+
+        <div class="table-container">
+            <table class="donors-table">
+                <thead>
+                    <tr>
+                        <th>Bag Number</th>
+                        <th>Blood Type</th>
+                        <th>Donor</th>
+                        <th>Donation Date</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                        <th>QR Code</th>
+                    </tr>
+                </thead>
+                <tbody id="bagsTableBody">
+                    <tr><td colspan="7">Loading...<\ /td><\ /tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="qrModal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-qrcode"></i> QR Code</h3>
+                <button class="close-modal" onclick="closeQRModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img id="qrImage" src="" alt="QR Code" style="width: 200px; height: 200px; margin: 0 auto;">
+                <p style="margin-top: 15px; color: #a0a0c0;" id="qrBagNumber"></p>
+                <button class="btn-primary" onclick="downloadQR()" style="margin-top: 15px;">Download QR Code</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="donorSelectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Select Donor for QR Generation</h3>
+                <button class="close-modal" onclick="closeDonorSelectModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Select Donor</label>
+                    <select id="donorSelect" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label>Blood Type</label>
+                    <select id="qrBloodType" class="form-control">
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeDonorSelectModal()">Cancel</button>
+                <button class="btn-save" onclick="generateAndDownloadQR()">Generate QR</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "https://localhost:7074/api";
+        let currentQRBlob = null;
+
+        function getToken() { return localStorage.getItem('token'); }
+        function authHeaders() { return { 'Authorization': 'Bearer ' + getToken(), 'Content-Type': 'application/json' }; }
+
+        async function loadBags() {
+            const bloodType = document.getElementById('bloodTypeFilter').value;
+            let url = `${API_BASE}/QRCode/available`;
+            if (bloodType) url += `?bloodType=${bloodType}`;
+
+            const response = await fetch(url, { headers: authHeaders() });
+            const bags = await response.json();
+
+            let total = 0, available = 0, used = 0, expiring = 0;
+            const today = new Date();
+            const expiringThreshold = new Date();
+            expiringThreshold.setDate(today.getDate() + 7);
+
+            bags.forEach(b => {
+                total++;
+                if (b.status === 'Available') available++;
+                else if (b.status === 'Used') used++;
+
+                const expiry = new Date(b.expiryDate);
+                if (expiry <= expiringThreshold && b.status === 'Available') expiring++;
+            });
+
+            document.getElementById('totalBags').innerText = total;
+            document.getElementById('availableBags').innerText = available;
+            document.getElementById('usedBags').innerText = used;
+            document.getElementById('expiringBags').innerText = expiring;
+
+            const tbody = document.getElementById('bagsTableBody');
+            if (bags.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7">No blood bags found</td></tr>';
+                return;
+            }
+
+            let html = '';
+            for (let bag of bags) {
+                const donationDate = new Date(bag.donationDate).toLocaleDateString();
+                const expiryDate = new Date(bag.expiryDate).toLocaleDateString();
+                const statusColor = bag.status === 'Available' ? '#22c55e' : (bag.status === 'Used' ? '#3b82f6' : '#ef4444');
+                html += `
+                    <tr>
+                        <td><code>${bag.bagNumber}</code></td>
+                        <td><span class="blood-badge blood-${bag.bloodType.replace('+', 'plus').replace('-', 'minus')}">${bag.bloodType}</span></td>
+                        <td>${bag.donor?.name || 'N/A'}</td>
+                        <td>${donationDate}</td>
+                        <td style="color: ${new Date(bag.expiryDate) < new Date() ? '#ef4444' : '#f59e0b'}">${expiryDate}</td>
+                        <td><span style="color: ${statusColor}">${bag.status}</span></td>
+                        <td><button class="action-btn view" onclick="viewQR('${bag.bagNumber}')"><i class="fa-solid fa-qrcode"></i></button></td>
+                    </tr>
+                `;
+            }
+            tbody.innerHTML = html;
+        }
+
+        async function generateQRForDonor() {
+            const donorsRes = await fetch(`${API_BASE}/Donor?page=1&pageSize=100`, { headers: authHeaders() });
+            const donors = await donorsRes.json();
+
+            const select = document.getElementById('donorSelect');
+            select.innerHTML = '<option value="">-- Select Donor --</option>';
+            donors.forEach(d => {
+                select.innerHTML += `<option value="${d.id}" data-blood="${d.bloodType}">${d.name} (${d.bloodType})</option>`;
+            });
+
+            document.getElementById('donorSelectModal').classList.add('show');
+        }
+
+        async function generateAndDownloadQR() {
+            const donorId = document.getElementById('donorSelect').value;
+            const bloodType = document.getElementById('qrBloodType').value;
+
+            if (!donorId) {
+                alert('Please select a donor');
+                return;
+            }
+
+            const response = await fetch(`${API_BASE}/QRCode/generate`, {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({ donorId: parseInt(donorId), bloodType: bloodType })
+            });
+
+            const blob = await response.blob();
+            currentQRBlob = blob;
+            const url = URL.createObjectURL(blob);
+
+            document.getElementById('qrImage').src = url;
+            document.getElementById('qrBagNumber').innerText = `Bag generated successfully`;
+
+            closeDonorSelectModal();
+            document.getElementById('qrModal').classList.add('show');
+
+            loadBags();
+        }
+
+        function viewQR(bagNumber) {
+            alert(`QR for bag: ${bagNumber}`);
+        }
+
+        function downloadQR() {
+            if (currentQRBlob) {
+                const url = URL.createObjectURL(currentQRBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `QR_Code.png`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        function closeQRModal() {
+            document.getElementById('qrModal').classList.remove('show');
+        }
+
+        function closeDonorSelectModal() {
+            document.getElementById('donorSelectModal').classList.remove('show');
+        }
+
+        function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!getToken()) window.location.href = 'index.html';
+            loadBags();
+        });
+    </script>
+</body>
+</html>

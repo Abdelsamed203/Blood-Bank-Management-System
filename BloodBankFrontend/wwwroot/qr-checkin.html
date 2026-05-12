@@ -1,0 +1,280 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Check-in - BBMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/qr-checkin.css">
+    <script src="https://unpkg.com/html5-qrcode/minified/html5-qrcode.min.js"></script>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4228/4228684.png">
+</head>
+<body>
+
+    <div class="qr-container">
+        <!-- Header -->
+        <div class="qr-header">
+            <i class="fa-solid fa-qrcode"></i>
+            <h1>Donor Check-in</h1>
+            <p>Scan QR code to register blood donation</p>
+        </div>
+
+        <!-- QR Scanner -->
+        <div id="reader"></div>
+
+        <!-- Result Box -->
+        <div id="resultBox" class="result-box">
+            <div class="result-icon" id="resultIcon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="result-title" id="resultTitle">Scanning...</div>
+            <div class="result-message" id="resultMessage"></div>
+            <div id="bagDetails" class="bag-details" style="display: none;"></div>
+            <button id="confirmBtn" class="btn-confirm" style="display: none;" onclick="confirmCheckIn()">
+                <i class="fa-solid fa-check"></i> Confirm Check-in
+            </button>
+        </div>
+
+        <!-- Manual Input -->
+        <div class="manual-input">
+            <p><i class="fa-solid fa-keyboard"></i> Or enter bag number manually:</p>
+            <div class="manual-input-group">
+                <input type="text" id="manualBagNumber" placeholder="Enter bag number (BBMS-YYYYMMDD-XXX)">
+                <button onclick="searchManualBag()">
+                    <i class="fa-solid fa-magnifying-glass"></i> Search
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "https://localhost:7074/api";
+        let currentBag = null;
+        let html5QrCode = null;
+        let isProcessing = false;
+
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        function authHeaders() {
+            return {
+                'Authorization': 'Bearer ' + getToken(),
+                'Content-Type': 'application/json'
+            };
+        }
+
+        function showResult(isSuccess, title, message, bag = null, isWarning = false) {
+            const resultBox = document.getElementById('resultBox');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultMessage = document.getElementById('resultMessage');
+            const bagDetails = document.getElementById('bagDetails');
+            const confirmBtn = document.getElementById('confirmBtn');
+
+            if (isSuccess) {
+                resultBox.className = 'result-box success';
+                resultIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            } else if (isWarning) {
+                resultBox.className = 'result-box warning';
+                resultIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            } else {
+                resultBox.className = 'result-box error';
+                resultIcon.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+            }
+
+            resultTitle.innerText = title;
+            resultMessage.innerText = message;
+
+            if (bag) {
+                currentBag = bag;
+                const expiryDate = new Date(bag.expiryDate).toLocaleDateString('en-US');
+                const donationDate = new Date(bag.donationDate).toLocaleDateString('en-US');
+                const statusClass = bag.status === 'Available' ? 'status-available' : 'status-used';
+                const statusText = bag.status === 'Available' ? 'Available' : 'Used';
+
+                bagDetails.style.display = 'block';
+                bagDetails.innerHTML = `
+                    <div class="bag-detail-row">
+                        <span class="bag-detail-label"><i class="fa-solid fa-hashtag"></i> Bag Number:</span>
+                        <span class="bag-detail-value"><code>${escapeHtml(bag.bagNumber)}</code></span>
+                    </div>
+                    <div class="bag-detail-row">
+                        <span class="bag-detail-label"><i class="fa-solid fa-tint"></i> Blood Type:</span>
+                        <span class="bag-detail-value blood">${escapeHtml(bag.bloodType)}</span>
+                    </div>
+                    <div class="bag-detail-row">
+                        <span class="bag-detail-label"><i class="fa-solid fa-user"></i> Donor Name:</span>
+                        <span class="bag-detail-value">${escapeHtml(bag.donorName || 'N/A')}</span>
+                    </div>
+                    <div class="bag-detail-row">
+                        <span class="bag-detail-label"><i class="fa-solid fa-calendar-day"></i> Donation Date:</span>
+                        <span class="bag-detail-value">${donationDate}</span>
+                    </div>
+                    <div class="bag-detail-row">
+                        <span class="bag-detail-label"><i class="fa-solid fa-calendar-alt"></i> Expiry Date:</span>
+                        <span class="bag-detail-value" style="color: ${new Date(bag.expiryDate) < new Date() ? '#ef4444' : '#f59e0b'}">${expiryDate}</span>
+                    </div>
+                    <div class="bag-detail-row">
+                        <span class="bag-detail-label"><i class="fa-solid fa-info-circle"></i> Status:</span>
+                        <span class="bag-detail-value"><span class="status-badge ${statusClass}">${statusText}</span></span>
+                    </div>
+                `;
+
+                if (bag.status === 'Available') {
+                    confirmBtn.style.display = 'block';
+                } else {
+                    confirmBtn.style.display = 'none';
+                }
+            } else {
+                bagDetails.style.display = 'none';
+                confirmBtn.style.display = 'none';
+                currentBag = null;
+            }
+        }
+
+        async function searchBag(bagNumber) {
+            if (isProcessing) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/QRCode/bag/${encodeURIComponent(bagNumber)}`, {
+                    headers: authHeaders()
+                });
+
+                if (response.ok) {
+                    const bag = await response.json();
+                    if (bag.status === 'Available') {
+                        showResult(true, '✅ Bag Found!', 'QR code verified successfully. Please confirm check-in.', bag);
+                    } else {
+                        showResult(false, '⚠️ Bag Unavailable', `This bag is already ${bag.status}.`, bag, true);
+                    }
+                } else {
+                    const error = await response.json();
+                    showResult(false, '❌ Invalid QR Code', error.message || 'Bag not found. Please check the code and try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showResult(false, '❌ Connection Error', 'Unable to connect to server. Please check your connection.');
+            }
+        }
+
+        async function confirmCheckIn() {
+            if (!currentBag || isProcessing) return;
+
+            isProcessing = true;
+            const confirmBtn = document.getElementById('confirmBtn');
+            const originalText = confirmBtn.innerHTML;
+            confirmBtn.innerHTML = '<span class="loading"></span> Processing...';
+            confirmBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_BASE}/QRCode/checkin`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({
+                        donorId: currentBag.donorId || 0,
+                        bagId: currentBag.id
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showResult(true, '✅ Check-in Successful!',
+                        `Donor ${currentBag.donorName || 'has'} been checked in successfully. Blood bag is ready for collection.`,
+                        { ...currentBag, status: 'Used' });
+
+                    if (html5QrCode) {
+                        try {
+                            await html5QrCode.stop();
+                        } catch(e) { console.log(e); }
+                    }
+                } else {
+                    const error = await response.json();
+                    showResult(false, '❌ Check-in Failed', error.message || 'Could not complete check-in. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showResult(false, '❌ Connection Error', 'Failed to connect to server.');
+            } finally {
+                isProcessing = false;
+                confirmBtn.innerHTML = originalText;
+                confirmBtn.disabled = false;
+            }
+        }
+
+        function searchManualBag() {
+            const bagNumber = document.getElementById('manualBagNumber').value.trim();
+            if (!bagNumber) {
+                showResult(false, '⚠️ Input Required', 'Please enter a bag number.');
+                return;
+            }
+            searchBag(bagNumber);
+        }
+
+        function onScanSuccess(decodedText, decodedResult) {
+            if (isProcessing) return;
+            if (currentBag && currentBag.bagNumber === decodedText) return;
+            searchBag(decodedText);
+        }
+
+        function onScanError(errorMessage) {
+            console.debug(errorMessage);
+        }
+
+        async function startScanner() {
+            if (html5QrCode) {
+                try {
+                    await html5QrCode.stop();
+                    await html5QrCode.clear();
+                } catch (err) {
+                    console.log(err);
+                }
+            }
+
+            html5QrCode = new Html5Qrcode("reader");
+
+            try {
+                await html5QrCode.start(
+                    { facingMode: "environment" },
+                    {
+                        fps: 10,
+                        qrbox: { width: 250, height: 250 },
+                        aspectRatio: 1.0
+                    },
+                    onScanSuccess,
+                    onScanError
+                );
+                console.log("Scanner started successfully");
+            } catch (err) {
+                console.error("Unable to start scanning", err);
+                showResult(false, '📷 Camera Error', 'Unable to access camera. Please check permissions or use manual entry.');
+            }
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = getToken();
+            if (!token) {
+                window.location.href = 'index.html';
+                return;
+            }
+            startScanner();
+        });
+
+        window.addEventListener('beforeunload', async function() {
+            if (html5QrCode) {
+                try {
+                    await html5QrCode.stop();
+                } catch(e) { console.log(e); }
+            }
+        });
+    </script>
+</body>
+</html>

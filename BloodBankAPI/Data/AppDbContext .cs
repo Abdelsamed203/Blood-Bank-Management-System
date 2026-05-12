@@ -27,5 +27,7 @@ namespace BloodBankAPI.Data
         public DbSet<NotificationTemplate> NotificationTemplates { get; set; }
         public DbSet<MatchingRequest> MatchingRequests { get; set; }
         public DbSet<DonorResponse> DonorResponses { get; set; }
+        public DbSet<BloodBag> BloodBags { get; set; }
+        public DbSet<DonorCheckIn> DonorCheckIns { get; set; }
     }
 }

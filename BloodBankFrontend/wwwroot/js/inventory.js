@@ -1,5 +1,5 @@
 ﻿// ========================================
-// INVENTORY PAGE SCRIPT - WITH ROLE PERMISSIONS
+// INVENTORY PAGE SCRIPT - WITH SMART NOTIFICATIONS (NO DUPLICATES)
 // ========================================
 
 const INVENTORY_API = "https://localhost:7074/api/BloodUnit";
@@ -11,6 +11,8 @@ let currentEditId = null;
 let badgeRefreshInterval = null;
 let lowStockAlertInterval = null;
 let lastAlertTime = null;
+let lastNotificationState = {}; // Track last notified stock levels
+let sentAlerts = {}; // Track sent alerts by time
 
 function getUserRole() {
     const user = localStorage.getItem('user');
@@ -28,12 +30,10 @@ function hasRole(roles) {
 }
 
 function canEditInventory() {
-    // Admin و Staff فقط يقدرون يحدثوا المخزون
     return hasRole(['Admin', 'Staff']);
 }
 
 function canAddBloodType() {
-    // Admin و Staff فقط يقدرون يضيفوا فصائل دم جديدة
     return hasRole(['Admin', 'Staff']);
 }
 
@@ -41,44 +41,27 @@ function isAdmin() {
     return hasRole(['Admin']);
 }
 
-function isDoctor() {
-    return hasRole(['Admin', 'Doctor']);
-}
-
-function isStaff() {
-    return hasRole(['Admin', 'Staff']);
-}
-
-
 function applyInventoryPermissions() {
     const userRole = getUserRole();
     console.log("🔐 Inventory page - User role:", userRole);
 
-    // إخفاء زر الإضافة إذا كان مش Admin ولا Staff
     if (!canAddBloodType()) {
         const addBtn = document.querySelector('.btn-primary');
-        if (addBtn) {
-            addBtn.style.display = 'none';
-            console.log("✅ Add blood type button hidden for", userRole);
-        }
+        if (addBtn) addBtn.style.display = 'none';
     }
 
-    // إخفاء أزرار التعديل إذا كان مش Admin ولا Staff
     if (!canEditInventory()) {
         setTimeout(() => {
             document.querySelectorAll('.edit-quantity').forEach(btn => {
                 btn.style.display = 'none';
             });
-            console.log("✅ Edit buttons hidden for", userRole);
         }, 300);
     }
 
-    // إضافة رسالة توضيحية للمستخدمين العاديين
-    if (!isAdmin() && !isStaff()) {
+    if (!isAdmin() && !canEditInventory()) {
         addViewOnlyMessage();
     }
 
-    // إضافة أيقونة الصلاحية
     addRoleBadge();
 }
 
@@ -99,10 +82,7 @@ function addViewOnlyMessage() {
             font-size: 13px;
             color: #a855f7;
         `;
-        msgDiv.innerHTML = `
-            <i class="fa-solid fa-eye"></i>
-            <span>You are in <strong>View Only</strong> mode. Only Admin and Staff can update inventory.</span>
-        `;
+        msgDiv.innerHTML = '<i class="fa-solid fa-eye"></i><span>You are in <strong>View Only</strong> mode. Only Admin and Staff can update inventory.</span>';
         pageHeader.parentNode.insertBefore(msgDiv, pageHeader.nextSibling);
     }
 }
@@ -197,7 +177,78 @@ function escapeHtml(text) {
 }
 
 // ========================================
-// LOW STOCK ALERT SYSTEM
+// SEND REAL NOTIFICATION TO API (WITH DUPLICATE CHECK)
+// ========================================
+
+async function sendStockNotification(bloodType, quantity, level) {
+    // Check if this exact state already triggered a notification
+    const lastState = lastNotificationState[bloodType];
+
+    // If same state already notified, skip
+    if (lastState && lastState.level === level && lastState.quantity === quantity) {
+        console.log(`Skipping duplicate notification for ${bloodType} - already sent for this state`);
+        return;
+    }
+
+    // Check if we sent this alert recently (time-based backup - 1 hour)
+    const alertKey = `${bloodType}_${level}`;
+    const now = Date.now();
+    const lastSent = sentAlerts[alertKey];
+
+    if (lastSent && (now - lastSent) < 3600000 && lastState && lastState.level === level) {
+        console.log(`Skipping duplicate alert for ${bloodType} (${level}) - sent within last hour`);
+        return;
+    }
+
+    let title = '';
+    let message = '';
+    let type = '';
+
+    if (level === 'critical' && quantity === 0) {
+        title = 'Out of Stock!';
+        message = `${bloodType} blood is COMPLETELY OUT OF STOCK! Immediate action required!`;
+        type = 'danger';
+    } else if (level === 'critical' && quantity < 5) {
+        title = 'Critically Low Stock!';
+        message = `${bloodType} blood is critically low! Only ${quantity} units remaining! Please restock immediately.`;
+        type = 'danger';
+    } else if (level === 'warning') {
+        title = 'Low Stock Alert';
+        message = `${bloodType} stock is running low (${quantity} units). Please restock soon.`;
+        type = 'warning';
+    } else {
+        return;
+    }
+
+    // Update last notified state
+    lastNotificationState[bloodType] = { level, quantity, timestamp: now };
+    sentAlerts[alertKey] = now;
+
+    try {
+        const response = await fetch(NOTIFICATION_API, {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({
+                title: title,
+                message: message,
+                type: type,
+                link: '/inventory.html'
+            })
+        });
+
+        if (response.ok) {
+            console.log(`Stock notification sent for ${bloodType}: ${message}`);
+            showToast(message, true);
+        } else {
+            console.error(`Failed to send notification for ${bloodType}`);
+        }
+    } catch (error) {
+        console.error("Error sending notification:", error);
+    }
+}
+
+// ========================================
+// LOW STOCK ALERT SYSTEM (VISUAL + API)
 // ========================================
 
 function closeStockAlert() {
@@ -205,9 +256,10 @@ function closeStockAlert() {
     if (alert) alert.remove();
 }
 
-function showLowStockAlert(level, title, items) {
-    const now = new Date();
-    if (lastAlertTime && (now - lastAlertTime) < 3600000 && level === 'warning') {
+function showLowStockAlertVisual(level, title, items) {
+    // Only show visual alert every 5 minutes to avoid spam
+    const now = Date.now();
+    if (lastAlertTime && (now - lastAlertTime) < 300000) {
         return;
     }
 
@@ -246,7 +298,6 @@ function showLowStockAlert(level, title, items) {
     }, 10000);
 
     lastAlertTime = now;
-    showToast(`${title}: ${items.length} item(s) need attention`, true);
 }
 
 async function checkLowStock() {
@@ -257,26 +308,52 @@ async function checkLowStock() {
             const criticalStock = [];
             const lowStock = [];
             const outOfStock = [];
+            let needsRefresh = false;
 
             for (let i = 0; i < units.length; i++) {
                 const unit = units[i];
-                if (unit.quantity === 0) {
-                    outOfStock.push(unit.bloodType);
-                } else if (unit.quantity < 5) {
-                    criticalStock.push({ type: unit.bloodType, qty: unit.quantity });
-                } else if (unit.quantity < 10) {
-                    lowStock.push({ type: unit.bloodType, qty: unit.quantity });
+                const quantity = unit.quantity || 0;
+                const bloodType = unit.bloodType;
+
+                if (quantity === 0) {
+                    outOfStock.push(bloodType);
+                    // Check if state changed before sending
+                    const lastState = lastNotificationState[bloodType];
+                    if (!lastState || lastState.level !== 'critical' || lastState.quantity !== 0) {
+                        await sendStockNotification(bloodType, 0, 'critical');
+                        needsRefresh = true;
+                    }
+                } else if (quantity < 5) {
+                    criticalStock.push({ type: bloodType, qty: quantity });
+                    const lastState = lastNotificationState[bloodType];
+                    if (!lastState || lastState.level !== 'critical' || lastState.quantity !== quantity) {
+                        await sendStockNotification(bloodType, quantity, 'critical');
+                        needsRefresh = true;
+                    }
+                } else if (quantity < 10) {
+                    lowStock.push({ type: bloodType, qty: quantity });
+                    const lastState = lastNotificationState[bloodType];
+                    if (!lastState || lastState.level !== 'warning' || lastState.quantity !== quantity) {
+                        await sendStockNotification(bloodType, quantity, 'warning');
+                        needsRefresh = true;
+                    }
+                } else {
+                    // Stock is healthy (>= 10), clear the last state
+                    if (lastNotificationState[bloodType]) {
+                        delete lastNotificationState[bloodType];
+                    }
                 }
             }
 
+            // Show visual alerts (only once)
             if (outOfStock.length > 0) {
-                showLowStockAlert('critical', 'OUT OF STOCK', outOfStock);
+                showLowStockAlertVisual('critical', 'OUT OF STOCK', outOfStock);
             }
             if (criticalStock.length > 0) {
-                showLowStockAlert('critical', 'CRITICAL LOW STOCK', criticalStock);
+                showLowStockAlertVisual('critical', 'CRITICAL LOW STOCK', criticalStock);
             }
             if (lowStock.length > 0) {
-                showLowStockAlert('warning', 'Low Stock Warning', lowStock);
+                showLowStockAlertVisual('warning', 'Low Stock Warning', lowStock);
             }
 
             updateLowStockIndicators(units);
@@ -308,8 +385,12 @@ function updateLowStockIndicators(units) {
 
 function startLowStockChecker() {
     if (lowStockAlertInterval) clearInterval(lowStockAlertInterval);
-    checkLowStock();
-    lowStockAlertInterval = setInterval(checkLowStock, 300000);
+    // Don't check immediately on page load to avoid duplicate on refresh
+    setTimeout(() => {
+        checkLowStock();
+    }, 1000);
+    // Check every 10 minutes (not every 5 seconds)
+    lowStockAlertInterval = setInterval(checkLowStock, 600000);
 }
 
 function stopLowStockChecker() {
@@ -325,7 +406,6 @@ function stopLowStockChecker() {
 
 async function updateSidebarBadges() {
     try {
-        // جلب عدد المتبرعين الحقيقي
         const donorsRes = await fetch(DONOR_API + "?page=1&pageSize=1", {
             method: 'GET',
             headers: authHeaders()
@@ -335,10 +415,8 @@ async function updateSidebarBadges() {
             const totalDonors = totalCount ? parseInt(totalCount) : 0;
             const donorsBadge = document.getElementById('donorsBadge');
             if (donorsBadge) donorsBadge.innerText = totalDonors;
-            console.log(`✅ Donors badge updated: ${totalDonors}`);
         }
 
-        // جلب عدد الطلبات المعلقة
         const requestsRes = await fetch(REQUEST_API + "?page=1&pageSize=200", {
             method: 'GET',
             headers: authHeaders()
@@ -348,10 +426,8 @@ async function updateSidebarBadges() {
             const pending = requests.filter(r => r.status === "Pending" || r.status === "pending").length;
             const requestsBadge = document.getElementById('requestsBadge');
             if (requestsBadge) requestsBadge.innerText = pending;
-            console.log(`✅ Requests badge updated: ${pending} pending`);
         }
 
-        // جلب عدد الإشعارات غير المقروءة
         const notifRes = await fetch(NOTIFICATION_API + '/unread', {
             method: 'GET',
             headers: authHeaders()
@@ -368,7 +444,6 @@ async function updateSidebarBadges() {
                     notifBadge.style.display = 'none';
                 }
             }
-            console.log(`🔔 Notifications badge updated: ${unread.length}`);
         }
     } catch (error) {
         console.error("Error updating badges:", error);
@@ -378,7 +453,7 @@ async function updateSidebarBadges() {
 function startBadgeAutoRefresh() {
     if (badgeRefreshInterval) clearInterval(badgeRefreshInterval);
     updateSidebarBadges();
-    badgeRefreshInterval = setInterval(updateSidebarBadges, 10000);
+    badgeRefreshInterval = setInterval(updateSidebarBadges, 30000);
 }
 
 // ========================================
@@ -564,9 +639,12 @@ async function updateQuantity() {
 
         if (response.ok) {
             closeEditModal();
-            loadInventory();
+            await loadInventory();
             updateSidebarBadges();
             showToast("Quantity updated successfully", false);
+
+            // Check stock after update - this will send notification if needed
+            await checkLowStock();
         } else {
             showToast("Failed to update quantity", true);
         }
@@ -631,9 +709,12 @@ async function addBloodType() {
 
         if (response.ok) {
             closeAddModal();
-            loadInventory();
+            await loadInventory();
             updateSidebarBadges();
             showToast("Blood type added successfully", false);
+
+            // Check stock after adding
+            await checkLowStock();
         } else {
             showToast("Failed to add blood type", true);
         }
@@ -696,6 +777,7 @@ function logout() {
 // ========================================
 // SIDEBAR TOGGLE
 // ========================================
+
 function toggleSidebar() {
     const sidebar = document.querySelector('.sidebar');
     const overlay = document.getElementById('overlay');
@@ -718,14 +800,10 @@ document.addEventListener('DOMContentLoaded', () => {
     startLowStockChecker();
     applyInventoryPermissions();
 
-    // Force update sidebar badges
-    if (typeof updateSidebarBadges === 'function') {
-        setTimeout(() => {
-            updateSidebarBadges();
-        }, 500);
-    }
+    setTimeout(() => {
+        updateSidebarBadges();
+    }, 500);
 
-    // Sidebar toggle setup
     const toggleBtn = document.getElementById('toggleSidebar');
     const sidebar = document.querySelector('.sidebar');
     const overlay = document.getElementById('overlay');

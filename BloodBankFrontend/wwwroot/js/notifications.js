@@ -1,4 +1,8 @@
-﻿const API_BASE = "https://localhost:7074/api";
+﻿// ========================================
+// NOTIFICATIONS PAGE SCRIPT - NO SIGNALR
+// ========================================
+
+const API_BASE = "https://localhost:7074/api";
 const NOTIFICATION_API = API_BASE + "/Notification";
 const DONOR_API = API_BASE + "/Donor";
 const REQUEST_API = API_BASE + "/Request";
@@ -181,7 +185,7 @@ function loadDemoNotifications() {
     allNotifications = [
         {
             id: 1,
-            title: "New Blood Request",
+            title: "🩸 New Blood Request",
             message: "New blood request created for patient Ahmed Mohamed with type A+ (2 units)",
             type: "blood_request",
             isRead: false,
@@ -190,7 +194,7 @@ function loadDemoNotifications() {
         },
         {
             id: 2,
-            title: "Blood Request Approved",
+            title: "✅ Blood Request Approved",
             message: "Your request for 2 units of A+ blood has been approved",
             type: "request_approved",
             isRead: true,
@@ -199,7 +203,7 @@ function loadDemoNotifications() {
         },
         {
             id: 3,
-            title: "Low Stock Alert",
+            title: "⚠️ Low Stock Alert",
             message: "O- blood stock is critically low: only 5 units remaining",
             type: "low_stock",
             isRead: false,
@@ -208,7 +212,7 @@ function loadDemoNotifications() {
         },
         {
             id: 4,
-            title: "Appointment Reminder",
+            title: "📅 Appointment Reminder",
             message: "You have a donation appointment tomorrow at 10:00 AM at Al Salam Hospital",
             type: "appointment_reminder",
             isRead: false,
@@ -271,17 +275,10 @@ function renderNotifications() {
             icon = 'fa-calendar-check';
         }
 
-        var priorityClass = '';
-        var priorityIcon = '';
-        if (n.type === 'low_stock') {
-            priorityClass = 'priority-high';
-            priorityIcon = '<i class="fa-solid fa-circle-exclamation" style="color:#ff2d6f; font-size:10px;"></i>';
-        }
-
-        html += '<div class="notification-item ' + (!n.isRead ? 'unread' : '') + ' ' + priorityClass + '" data-id="' + n.id + '" onclick="handleNotificationClick(' + n.id + ')">';
+        html += '<div class="notification-item ' + (!n.isRead ? 'unread' : '') + '" data-id="' + n.id + '" onclick="handleNotificationClick(' + n.id + ')">';
         html += '<div class="notif-icon ' + iconClass + '"><i class="fa-solid ' + icon + '"></i></div>';
         html += '<div class="notif-content">';
-        html += '<div class="notif-title">' + priorityIcon + ' ' + escapeHtml(n.title);
+        html += '<div class="notif-title">' + escapeHtml(n.title);
         if (!n.isRead) html += '<span class="notif-badge">New</span>';
         html += '</div>';
         html += '<div class="notif-message">' + escapeHtml(n.message) + '</div>';
@@ -442,8 +439,6 @@ async function deleteAllNotifications() {
 
 function getTargetPage(notification) {
     const type = notification.type || '';
-    const title = (notification.title || '').toLowerCase();
-    const message = (notification.message || '').toLowerCase();
 
     if (type === 'blood_request' || type === 'request_approved' || type === 'request_rejected') {
         return 'requests.html';
@@ -453,9 +448,6 @@ function getTargetPage(notification) {
     }
     if (type === 'appointment_reminder') {
         return 'appointments.html';
-    }
-    if (title.includes('donor') || message.includes('donor')) {
-        return 'donors.html';
     }
 
     return 'dashboard.html';
@@ -498,7 +490,6 @@ function showNotificationDetail(notification) {
         icon = 'fa-calendar-check';
     }
 
-    const isReadStatus = notification.isRead ? 'Read' : 'Unread';
     const readBadgeClass = notification.isRead ? 'read' : 'unread';
     const readBadgeText = notification.isRead ? 'Read' : 'Unread';
 
@@ -517,7 +508,7 @@ function showNotificationDetail(notification) {
         '</div>' +
         '<div class="detail-footer">' +
         '<span><i class="fa-regular fa-clock"></i> ' + formatDateTime(notification.createdAt) + '</span>' +
-        '<span><i class="fa-regular fa-circle-' + (notification.isRead ? 'check' : 'dot-circle') + '"></i> ' + isReadStatus + '</span>' +
+        '<span><i class="fa-regular fa-circle-' + (notification.isRead ? 'check' : 'dot-circle') + '"></i> ' + (notification.isRead ? 'Read' : 'Unread') + '</span>' +
         '</div>' +
         '</div>';
 
